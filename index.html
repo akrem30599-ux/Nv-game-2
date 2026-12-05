@@ -19,6 +19,45 @@ body.dark{--bg:#17172c;--ink:#f1efff;--muted:#aaa7c8;--border:#383454;background
 @media(max-height:700px){.game-top{height:48px;flex-basis:48px}.target-row{height:43px;flex-basis:43px}.controls{height:51px;flex-basis:51px}.board{width:min(100%,calc(100dvh - 220px))}.progress-area{height:22px;flex-basis:22px}}
 @media(max-width:380px){#gameScreen{padding-left:9px;padding-right:9px;gap:5px}.board{width:min(100%,calc(100dvh - 210px))}.controls{gap:6px}.controls button{font-size:13px}.map-grid{gap:7px}.level-tile{height:59px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Final responsive and accessibility polish */
+button{ -webkit-tap-highlight-color:transparent; }
+button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.primary-action,.map-play,.win-next{transition:transform .12s ease,box-shadow .12s ease}
+.primary-action:active,.map-play:active,.win-next:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gold)}
+.level-tile{min-height:58px}
+.level-tile:focus-visible,.chapter-chip:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.board{isolation:isolate}
+.cell{z-index:auto}
+.path-layer{z-index:2}
+.number-label{z-index:3}
+.cell.hint{z-index:auto}
+@media(max-width:380px) and (max-height:680px){
+  #homeScreen{padding-left:18px;padding-right:18px}
+  .brand-logo{width:112px;height:112px;margin-bottom:16px}
+  .home-title{font-size:36px}
+  .home-tagline{font-size:15px}
+  #mapScreen{gap:7px;padding-left:12px;padding-right:12px}
+  .chapter-card{min-height:82px;padding:10px 13px}
+  .chapter-nav{height:42px;flex-basis:42px}
+  .chapter-chip{height:42px;flex-basis:44px}
+  .level-tile{height:57px;min-height:54px}
+  #gameScreen{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom));gap:5px}
+  .game-top{height:43px;flex-basis:43px}
+  .back-button{width:44px;height:44px}
+  .target-row{height:42px;flex-basis:42px}
+  .board{width:min(100%,calc(100dvh - 205px))}
+  .controls{height:49px;flex-basis:49px}
+  .controls button{min-height:47px}
+}
+@media(min-width:700px){
+  #homeScreen,#mapScreen,#gameScreen,#winModal{padding-left:max(24px,calc((100vw - 520px)/2));padding-right:max(24px,calc((100vw - 520px)/2))}
+  #gameScreen .board{width:min(100%,calc(100dvh - 250px))}
+}
+@media(prefers-reduced-motion:reduce){
+  .screen:not(.hidden){animation:none}
+  .primary-action,.map-play,.win-next{transition:none}
+}
 </style>
 </head>
 <body>
