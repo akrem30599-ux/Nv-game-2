@@ -111,7 +111,47 @@ body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;backgroun
   const STORE='np_save', SOUND='np_sound', DARK='np_dark';
   const state={level:1,n:4,solution:[],checkpoints:[],path:[],moves:0,drawing:false,hintCell:null,completed:false,sound:localStorage.getItem(SOUND)!=='0',dark:localStorage.getItem(DARK)==='1',best:Number(localStorage.getItem('np_best')||0),unlocked:Math.max(1,Number(localStorage.getItem('np_level')||1)),elapsed:0,startedAt:0,timer:null,boardData:null};
   const rand=max=>Math.floor(Math.random()*max);
-  function makeSolution(n){const rows=Array.from({length:n},(_,i)=>i),cols=Array.from({length:n},(_,i)=>i);if(rand(2))rows.reverse();if(rand(2))cols.reverse();const p=[];rows.forEach((r,ri)=>(ri%2?cols.slice().reverse():cols).forEach(c=>p.push(r*n+c)));if(rand(2))p.reverse();return p;}
+  function makeSolution(n){
+    const total=n*n,adj=Array.from({length:total},(_,cell)=>{
+      const r=Math.floor(cell/n),c=cell%n,out=[];
+      if(r>0)out.push(cell-n);if(r<n-1)out.push(cell+n);
+      if(c>0)out.push(cell-1);if(c<n-1)out.push(cell+1);
+      return out;
+    });
+    // Generate a varied Hamiltonian route instead of the predictable row-by-row snake.
+    const starts=Array.from({length:total},(_,i)=>i);
+    for(let i=starts.length-1;i>0;i--){const j=rand(i+1);[starts[i],starts[j]]=[starts[j],starts[i]];}
+    let budget=18000;
+    function search(path,used){
+      if(path.length===total)return path.slice();
+      if(--budget<0)return null;
+      const current=path[path.length-1];
+      const choices=adj[current].filter(v=>!used[v]).map(v=>({
+        cell:v,
+        onward:adj[v].reduce((sum,w)=>sum+(!used[w]&&w!==current?1:0),0),
+        tie:Math.random()
+      }));
+      choices.sort((a,b)=>a.onward-b.onward||a.tie-b.tie);
+      for(const choice of choices){
+        used[choice.cell]=1;path.push(choice.cell);
+        const result=search(path,used);
+        if(result)return result;
+        path.pop();used[choice.cell]=0;
+      }
+      return null;
+    }
+    for(const start of starts.slice(0,Math.min(total,18))){
+      const used=new Uint8Array(total);used[start]=1;budget=18000;
+      const result=search([start],used);
+      if(result)return result;
+    }
+    // Guaranteed-valid fallback if a randomized search reaches its budget.
+    const rows=Array.from({length:n},(_,i)=>i),cols=Array.from({length:n},(_,i)=>i);
+    if(rand(2))rows.reverse();if(rand(2))cols.reverse();
+    const fallback=[];rows.forEach((r,ri)=>(ri%2?cols.slice().reverse():cols).forEach(c=>fallback.push(r*n+c)));
+    if(rand(2))fallback.reverse();
+    return fallback;
+  }
   function makeLevel(level){const n=level<5?4:level<13?5:level<25?6:level<45?7:8,solution=makeSolution(n),count=Math.max(4,Math.floor(n*n/4)),indexes=[0];for(let k=1;k<count-1;k++){const ideal=Math.round(k*(solution.length-1)/(count-1));indexes.push(Math.max(indexes[indexes.length-1]+2,Math.min(solution.length-(count-k),ideal+rand(3)-1)));}indexes.push(solution.length-1);return {n,solution,checkpoints:indexes.map((idx,i)=>({cell:solution[idx],number:i+1,index:idx}))};}
   function checkpointAt(cell){return state.checkpoints.find(c=>c.cell===cell);}
   function expectedNumber(){return state.path.filter(c=>checkpointAt(c)).length+1;}
