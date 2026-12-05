@@ -117,6 +117,33 @@ body.dark .settings-card{background:#282641;color:#f1efff;border-color:#3a3659}
 .collection-item{border:1px solid var(--border);background:white;border-radius:16px;padding:13px;color:var(--ink);text-align:center}
 .collection-item.locked{opacity:.58}.collection-item strong{display:block;margin-top:7px}
 body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659}
+/* Chapter map: clearer hierarchy and more compact mobile layout */
+#mapScreen{gap:12px;padding: max(12px,env(safe-area-inset-top)) clamp(14px,4vw,22px) max(14px,env(safe-area-inset-bottom));}
+#mapScreen .screen-header{height:52px;flex-basis:52px;margin-bottom:2px;}
+#mapScreen .screen-header h1{font-size:clamp(25px,6vw,30px);letter-spacing:-.3px;}
+#mapScreen .chapter-card{min-height:0;padding:15px 17px;border-radius:22px;gap:12px;box-shadow:0 7px 18px #28205b12;}
+#mapScreen .chapter-card>div:first-child{min-width:0;flex:1;text-align:right;}
+#mapScreen .chapter-card h2{font-size:clamp(19px,5vw,23px);line-height:1.25;margin-bottom:5px;}
+#mapScreen .chapter-card p{font-size:13px;line-height:1.55;color:#e4e0ff;}
+#mapScreen .chapter-card .chapter-progress{font-size:12px;line-height:1.55;margin-top:7px;color:#ffe4a3;}
+#mapScreen .chapter-count{flex:0 0 58px;width:58px;height:58px;border-radius:18px;font-size:18px;font-weight:800;}
+#mapScreen .chapter-nav{height:46px;flex:0 0 46px;gap:8px;padding:2px 1px 5px;direction:rtl;scroll-snap-type:x proximity;}
+#mapScreen .chapter-chip{flex:0 0 44px;height:42px;border-radius:14px;font-size:15px;scroll-snap-align:center;border:1px solid #e1def2;}
+#mapScreen .chapter-chip.active{background:var(--purple);border-color:var(--purple);box-shadow:0 3px 8px #5b4bd633;color:#fff;}
+#mapScreen .map-grid-wrap{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start;padding:2px 0 8px;}
+#mapScreen .map-grid{width:min(100%,560px);grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 2px;align-content:start;}
+#mapScreen .level-tile{height:clamp(66px,17vw,78px);min-height:62px;border-radius:18px;gap:2px;box-shadow:0 2px 0 #25205208;transition:transform .12s ease,box-shadow .12s ease;}
+#mapScreen .level-tile:active{transform:scale(.97);}
+#mapScreen .level-tile strong{font-size:clamp(19px,5vw,22px);line-height:1.1;}
+#mapScreen .level-tile.current{box-shadow:0 4px 0 var(--gold),0 7px 14px #c9922a22;border-color:#efb943;}
+#mapScreen .tile-state{font-size:11px;font-weight:700;color:var(--purple);line-height:1.2;}
+#mapScreen .level-tile.current .tile-state{color:#51419e;}
+#mapScreen .tile-stars{height:15px;gap:3px;margin-top:2px;}
+#mapScreen .tile-stars svg{width:13px;height:13px;}
+#mapScreen .tile-lock svg{width:16px;height:16px;opacity:.75;}
+#mapScreen .map-play{height:60px;border-radius:19px;font-size:19px;box-shadow:0 5px 0 var(--gold);}
+@media(max-width:390px){#mapScreen{gap:9px;padding-left:12px;padding-right:12px}#mapScreen .chapter-card{padding:13px 14px}#mapScreen .chapter-count{flex-basis:52px;width:52px;height:52px}#mapScreen .map-grid{gap:8px}#mapScreen .level-tile{border-radius:15px}}
+@media(max-height:740px){#mapScreen .chapter-card{padding-top:11px;padding-bottom:11px}#mapScreen .map-grid{gap:7px}#mapScreen .level-tile{height:62px;min-height:58px}#mapScreen .map-play{height:54px}}
 </style>
 </head>
 <body>
@@ -219,7 +246,7 @@ body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659
   function renderMap(){
     const start=mapChapter*10+1,end=Math.min(100,start+9),a=boardSizeForLevel(start),b=boardSizeForLevel(end);
     $('chapterTitle').textContent=chapterName(mapChapter);
-    $('chapterRange').textContent='المراحل '+start+'–'+end+' · شبكة '+a+'×'+a+(a!==b?' إلى '+b+'×'+b:'')+' · ختام الفصل بتحدي الماس';
+    $('chapterRange').textContent='المراحل '+start+'–'+end+'  ·  '+a+'×'+a+(a!==b?' ← '+b+'×'+b:'')+'  ·  تحدي الماس في الختام';
     const totalStars=starTotal(),chapterRequirement=requiredStarsForChapter(mapChapter);
     $('chapterStars').textContent=mapChapter===0?('نجومك المجمّعة: '+totalStars+' · الفصل التالي يتطلب 10 نجوم'):('نجومك: '+totalStars+' / '+chapterRequirement+' · '+(start<=state.unlocked?'الفصل مفتوح':'المطلوب لفتح هذا الفصل'));
     $('chapterCount').textContent=String(mapChapter+1).padStart(2,'0')+'/10';
@@ -229,11 +256,12 @@ body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659
       const locked=level>state.unlocked,complete=level<state.unlocked||!!earnedStars[level]||(level===state.level&&state.completed),current=level===state.level;
       const tile=document.createElement('button');tile.className='level-tile'+(locked?' locked':complete?' completed':'')+(current?' current':'');tile.dataset.level=level;
       let stars=Number(earnedStars[level]||0);
-      tile.innerHTML=locked?'<strong>'+level+'</strong>'+icon('lock'):'<strong>'+level+'</strong><span class="tile-stars">'+Array.from({length:3},(_,i)=>i<stars?'<svg class="earned" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="empty" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.2l-5.63 2.96 1.08-6.28L2.9 9.4l6.3-.9L12 2.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>').join('')+'</span>';
+      tile.innerHTML=locked?'<strong>'+level+'</strong><span class="tile-lock">'+icon('lock')+'</span>':'<strong>'+level+'</strong>'+(stars?'<span class="tile-stars">'+Array.from({length:3},(_,i)=>i<stars?'<svg class="earned" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="empty" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.2l-5.63 2.96 1.08-6.28L2.9 9.4l6.3-.9L12 2.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>').join('')+'</span>':'<small class="tile-state">'+(current?'العب الآن':'متاحة')+'</small>');
       tile.addEventListener('click',()=>{if(locked){if(isChapterStart(level)&&starTotal()<requiredStarsForLevel(level))toast('تحتاج '+requiredStarsForLevel(level)+' نجمة لفتح الفصل · لديك '+starTotal());else toast('أكمل المرحلة السابقة لفتح هذه المرحلة');return;}startLevel(level,true,true);});
       $('mapGrid').append(tile);
     }
     $('chapterNav').querySelectorAll('[data-chapter]').forEach(btn=>btn.addEventListener('click',()=>{const index=Number(btn.dataset.chapter),chapterStart=index*10+1;if(chapterStart>state.unlocked){toast('تحتاج '+requiredStarsForChapter(index)+' نجمة لفتح هذا الفصل · لديك '+starTotal());return;}mapChapter=index;renderMap();}));
+    requestAnimationFrame(()=>{const active=$('chapterNav').querySelector('.chapter-chip.active');if(active)active.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});});
     $('mapPlayBtn').textContent='العب المرحلة '+state.level;
   }
   function openMap(){pauseClock();mapChapter=Math.floor((state.level-1)/10);renderMap();showScreen('map');}
