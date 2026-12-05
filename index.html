@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#f6f8ff">
+  <title>NUMBER PATH — مسار الأرقام</title>
+
+<style>
+
+:root{--ink:#202544;--muted:#8990a8;--purple:#6b5ce7;--pink:#ff6fae;--cyan:#42c9d8;--yellow:#ffc857;--green:#30c995;--paper:#f6f8ff;--line:#e9ecf7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 5%,#fff0f6 0,transparent 28%),radial-gradient(circle at 95% 30%,#e7faff 0,transparent 27%),var(--paper);color:var(--ink);font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;min-height:100vh;touch-action:pan-y}
+.app{width:min(100%,520px);margin:auto;padding:18px 18px 22px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,var(--purple),#9b7cf4);color:white;font:900 15px Nunito;display:grid;place-items:center;box-shadow:0 7px 16px #7664e344}.brand-mark span{color:#ffe17c}.brand strong{font:900 14px Nunito;letter-spacing:1.1px;display:block}.brand small{display:block;color:var(--muted);font-size:12px;line-height:1.2}.icon-btn{border:0;background:white;color:var(--purple);width:40px;height:40px;border-radius:13px;font-size:21px;box-shadow:0 5px 18px #35416b0d}
+.hero{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.eyebrow{color:var(--purple);font-weight:800;font-size:12px;margin:0 0 3px}.hero h1{font-size:27px;line-height:1.25;margin:0;font-weight:800}.hero h1 span{color:var(--purple)}.sub{color:var(--muted);font-size:13px;margin:6px 0 0}.level-pill{background:white;border:1px solid #eceafd;border-radius:16px;padding:8px 15px;text-align:center;box-shadow:0 5px 20px #404b7710}.level-pill small{display:block;color:var(--muted);font-size:11px}.level-pill b{font:900 22px Nunito;color:var(--purple)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px}.stat{background:#fff;border:1px solid #edf0fa;border-radius:14px;padding:9px 8px;display:flex;align-items:center;gap:7px;min-width:0}.stat-icon{width:29px;height:29px;border-radius:10px;background:#f0edff;color:var(--purple);display:grid;place-items:center;font-size:16px;flex-shrink:0}.stat:nth-child(2) .stat-icon{background:#e8faff;color:#20aebe}.stat:nth-child(3) .stat-icon{background:#fff4df;color:#e4a52c}.stat small{display:block;color:var(--muted);font-size:10px;line-height:1.2}.stat b{font:900 13px Nunito;white-space:nowrap}
+.game-card{background:white;border:1px solid #edf0fa;border-radius:23px;padding:14px 13px 12px;box-shadow:0 12px 35px #36436b0d}.board-head,.board-foot{display:flex;justify-content:space-between;align-items:center}.board-head{font-size:12px;font-weight:700;margin:0 2px 12px}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-left:6px;box-shadow:0 0 0 4px #30c99520}.moves{text-align:center;background:#f6f5ff;border-radius:10px;padding:3px 10px}.moves small{font-size:9px;color:var(--muted);display:block;line-height:1}.moves b{font:900 13px Nunito;color:var(--purple)}
+.board-wrap{width:100%;display:flex;justify-content:center}.board{--n:4;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;width:min(100%,420px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}.cell{position:relative;border-radius:11px;background:#f0f2fb;border:1px solid #e8ebf6;display:grid;place-items:center;min-width:0;min-height:0;transition:background .12s,border .12s,transform .12s}.cell.path{background:#e9e6ff;border-color:#c9c0ff}.cell.current{background:#6b5ce7;border-color:#6b5ce7;box-shadow:0 4px 12px #6b5ce755;transform:scale(.97)}.cell.number{background:#fff4df;border-color:#ffdf9c}.cell.number.path{background:#e9e6ff;border-color:#bfb3ff}.cell.current .number-label{color:white}.number-label{font:900 clamp(14px,4.6vw,22px) Nunito;color:#bd8420;z-index:2}.cell.visited:not(.current) .number-label{color:var(--purple)}.path-index{position:absolute;bottom:3px;left:5px;font:800 8px Nunito;color:#8d83cf;opacity:.8}.cell.hint{outline:3px solid #ffc857;outline-offset:1px;z-index:3;animation:pulse .8s infinite alternate}.cell.bad{animation:shake .25s}.progress-track{height:6px;background:#f0f1f8;border-radius:9px;margin:14px 3px 5px;overflow:hidden}.progress-track div{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:9px;transition:width .2s}.board-foot{font-size:11px;color:var(--muted);margin:0 3px}.board-foot span:first-child{color:var(--purple);font-weight:800}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0}.controls button{border:0;border-radius:14px;padding:11px 8px;font:800 14px 'Baloo Bhaijaan 2';}.secondary-btn{background:white;color:#737b98;border:1px solid #e9ecf7!important}.hint-btn{background:#fff2d8;color:#b77b13}.controls button span{font-size:18px;margin-left:5px}
+.howto{display:flex;gap:10px;align-items:flex-start;background:#eef9ff;border:1px solid #dff3fb;border-radius:16px;padding:10px 12px}.how-icon{background:white;color:#24a9c1;width:32px;height:32px;display:grid;place-items:center;border-radius:11px;flex-shrink:0}.howto b{font-size:13px}.howto p{font-size:11px;color:#71849a;line-height:1.55;margin:1px 0 0}
+footer{display:flex;justify-content:space-between;align-items:center;margin:17px 2px 0;color:var(--muted);font-size:10px}.text-btn{border:0;background:none;color:var(--purple);font:800 12px 'Baloo Bhaijaan 2';padding:5px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#242744;color:white;padding:9px 16px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:10;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:#20254488;display:grid;place-items:center;padding:20px;z-index:20}.modal.hidden{display:none}.modal-card{width:min(100%,340px);background:white;border-radius:25px;padding:25px;text-align:center;box-shadow:0 20px 70px #10152c44}.win-burst{width:66px;height:66px;margin:0 auto 12px;border-radius:22px;background:linear-gradient(135deg,#ffe18b,#ffb94e);display:grid;place-items:center;color:white;font-size:39px;box-shadow:0 8px 20px #ffc85766}.modal-card h2{font-size:27px;margin:0}.modal-card>p:not(.eyebrow){font-size:13px;color:var(--muted)}.win-stats{display:flex;justify-content:center;gap:35px;margin:17px 0}.win-stats b{display:block;color:var(--purple);font:900 20px Nunito}.win-stats small{color:var(--muted);font-size:11px}.primary-btn{width:100%;border:0;border-radius:14px;padding:12px;background:linear-gradient(100deg,var(--purple),#8a75f1);color:white;font:800 15px 'Baloo Bhaijaan 2';box-shadow:0 7px 16px #6b5ce744}
+@keyframes pulse{to{outline-color:#ffb62d;transform:scale(.94)}}@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media(min-width:500px){.app{padding-top:25px}.hero h1{font-size:31px}.board{gap:8px}.cell{border-radius:14px}}
+
+
+.top-actions{display:flex;gap:8px}.board{position:relative;isolation:isolate}.path-layer{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}.cell{z-index:2}.cell.path{background:rgba(233,230,255,.48)}.cell.current{background:rgba(107,92,231,.45)}.number-label{position:relative;z-index:4;text-shadow:0 1px 2px #fff,0 0 5px #fff}.cell.current .number-label{color:#fff;text-shadow:0 1px 3px #4432b7,0 0 5px #4432b7}.cell.hint{z-index:5}.time-row{display:flex;justify-content:space-between;margin:8px 4px 0;color:var(--muted);font-size:11px}.time-row b{font:900 12px Nunito;color:var(--purple);direction:ltr;display:inline-block}.controls{grid-template-columns:repeat(3,1fr)}.controls button:disabled,.text-btn:disabled{opacity:.38;filter:grayscale(.4)}.controls button:disabled{cursor:not-allowed}.win-stats{gap:20px}.win-stats>div{min-width:54px}.win-stats b{font-size:17px}
+@keyframes path-travel{0%{stroke-dashoffset:var(--path-length,1000)}100%{stroke-dashoffset:0}}
+body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;background:radial-gradient(circle at 8% 5%,#35253b 0,transparent 28%),radial-gradient(circle at 95% 30%,#17333b 0,transparent 27%),var(--paper);color:var(--ink)}body.dark .game-card,body.dark .stat,body.dark .level-pill,body.dark .icon-btn,body.dark .secondary-btn{background:#242941;border-color:#343a58;color:#e9e8ff}body.dark .cell{background:#2a304b;border-color:#3a4261}body.dark .cell.path{background:rgba(108,91,231,.22)}body.dark .cell.current{background:rgba(107,92,231,.65)}body.dark .cell.number{background:#51432c;border-color:#79613a}body.dark .number-label{text-shadow:0 1px 3px #242941,0 0 5px #242941}body.dark .cell.current .number-label{color:#fff}body.dark .moves{background:#30304f}body.dark .progress-track{background:#303650}body.dark .howto{background:#1d3545;border-color:#29485a}body.dark .how-icon{background:#2a4051}body.dark .modal-card{background:#252a43;color:#f0efff}body.dark .modal-card>p:not(.eyebrow){color:#b6bdd3}body.dark .win-stats small{color:#b6bdd3}body.dark .time-row b{color:#b9aaff}body.dark .stat-icon{background:#38345f}body.dark .stat:nth-child(2) .stat-icon{background:#20434e}body.dark .stat:nth-child(3) .stat-icon{background:#51432c}
+@media(max-width:360px){.app{padding:13px 12px}.hero h1{font-size:23px}.controls button{font-size:12px;padding:10px 4px}.game-card{padding:11px 9px}.board{gap:4px}.cell{border-radius:8px}}
+
+</style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">N<span>•</span>P</div>
+        <div><strong>NUMBER PATH</strong><small>مسار الأرقام</small></div>
+      </div>
+      <div class="top-actions"><button class="icon-btn" id="themeBtn" aria-label="الوضع الداكن">☾</button><button class="icon-btn" id="soundBtn" aria-label="الصوت">♫</button></div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">تحدّى تفكيرك</p>
+        <h1>ارسم المسار، <span>وأكمل الشبكة!</span></h1>
+        <p class="sub">صل الأرقام بالترتيب واملأ كل خلية دون تكرار.</p>
+      </div>
+      <div class="level-pill"><small>المرحلة</small><b id="levelNumber">01</b></div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><span class="stat-icon">✦</span><div><small>أفضل نتيجة</small><b id="bestScore">—</b></div></div>
+      <div class="stat"><span class="stat-icon">▦</span><div><small>حجم اللوحة</small><b id="boardSize">4 × 4</b></div></div>
+      <div class="stat"><span class="stat-icon">◎</span><div><small>الخلايا</small><b id="cellCount">0 / 16</b></div></div>
+    </section>
+
+    <section class="game-card">
+      <div class="board-head">
+        <div><span class="live-dot"></span><span id="statusText">ابدأ من الرقم 1</span></div>
+        <div class="moves"><small>الحركات</small><b id="moveCount">0</b></div>
+      </div>
+      <div class="board-wrap">
+        <div id="board" class="board" role="application" aria-label="لوحة الأرقام">
+          <svg id="pathLayer" class="path-layer" aria-hidden="true"><defs><linearGradient id="routeGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7658ed"/><stop offset="100%" stop-color="#ff68ad"/></linearGradient></defs><path id="routeLine" d="" fill="none" stroke="url(#routeGradient)" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="progress-track"><div id="progressBar"></div></div>
+      <div class="board-foot">
+        <span id="nextTarget">الرقم التالي: 2</span>
+        <span id="progressLabel">0%</span>
+      </div>
+      <div class="time-row"><span>الوقت: <b id="timerValue">00:00</b></span><span>أفضل وقت: <b id="bestTime">—</b></span></div>
+    </section>
+
+    <div class="controls">
+      <button class="secondary-btn" id="undoBtn"><span>↶</span> تراجع</button>
+      <button class="secondary-btn" id="resetBtn"><span>↻</span> إعادة المحاولة</button>
+      <button class="hint-btn" id="hintBtn"><span>✧</span> تلميح ذكي</button>
+    </div>
+
+    <section class="howto">
+      <div class="how-icon">☝</div>
+      <div><b>كيف تلعب؟</b><p>المس الرقم 1 واسحب عبر الخلايا المتجاورة. اتبع الأرقام بالترتيب واملأ اللوحة كلها. يمكنك الرجوع خطوة بسحب إصبعك إلى الخلية السابقة.</p></div>
+    </section>
+
+    <footer>
+      <button id="prevBtn" class="text-btn">← السابقة</button>
+      <span id="chapterLabel">بداية الرحلة · 1 من 100</span>
+      <button id="nextBtn" class="text-btn">التالية →</button>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal hidden" id="winModal">
+    <div class="modal-card">
+      <div class="win-burst">★</div>
+      <p class="eyebrow">أحسنت!</p>
+      <h2>اكتمل المسار</h2>
+      <p>ملأت جميع الخلايا ووصلت الأرقام بالترتيب.</p>
+      <div class="win-stats"><div><b id="winMoves">0</b><small>حركة</small></div><div><b id="winStars">★★★</b><small>تقييمك</small></div><div><b id="winTime">00:00</b><small>الوقت</small></div></div>
+      <button class="primary-btn" id="continueBtn">المرحلة التالية <span>←</span></button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const STORE='np_save', SOUND='np_sound', DARK='np_dark';
+  const state={level:1,n:4,solution:[],checkpoints:[],path:[],moves:0,drawing:false,hintCell:null,completed:false,sound:localStorage.getItem(SOUND)!=='0',dark:localStorage.getItem(DARK)==='1',best:Number(localStorage.getItem('np_best')||0),unlocked:Math.max(1,Number(localStorage.getItem('np_level')||1)),elapsed:0,startedAt:0,timer:null,boardData:null};
+  const rand=max=>Math.floor(Math.random()*max);
+  function makeSolution(n){const rows=Array.from({length:n},(_,i)=>i),cols=Array.from({length:n},(_,i)=>i);if(rand(2))rows.reverse();if(rand(2))cols.reverse();const p=[];rows.forEach((r,ri)=>(ri%2?cols.slice().reverse():cols).forEach(c=>p.push(r*n+c)));if(rand(2))p.reverse();return p;}
+  function makeLevel(level){const n=level<5?4:level<13?5:level<25?6:level<45?7:8,solution=makeSolution(n),count=Math.max(4,Math.floor(n*n/4)),indexes=[0];for(let k=1;k<count-1;k++){const ideal=Math.round(k*(solution.length-1)/(count-1));indexes.push(Math.max(indexes[indexes.length-1]+2,Math.min(solution.length-(count-k),ideal+rand(3)-1)));}indexes.push(solution.length-1);return {n,solution,checkpoints:indexes.map((idx,i)=>({cell:solution[idx],number:i+1,index:idx}))};}
+  function checkpointAt(cell){return state.checkpoints.find(c=>c.cell===cell);}
+  function expectedNumber(){return state.path.filter(c=>checkpointAt(c)).length+1;}
+  function neighbors(a,b){return Math.abs(Math.floor(a/state.n)-Math.floor(b/state.n))+Math.abs(a%state.n-b%state.n)===1;}
+  function timeText(s){s=Math.max(0,Math.floor(s));return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+  function elapsedNow(){return state.elapsed+(state.startedAt?Math.floor((Date.now()-state.startedAt)/1000):0);}
+  function persist(){const data={version:1,level:state.level,n:state.n,solution:state.solution,checkpoints:state.checkpoints,path:state.path,moves:state.moves,elapsed:elapsedNow(),completed:state.completed};try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){}}
+  function startClock(){if(state.timer)clearInterval(state.timer);state.startedAt=Date.now();state.timer=setInterval(()=>{$('timerValue').textContent=timeText(elapsedNow());},500);}
+  function stopClock(){state.elapsed=elapsedNow();state.startedAt=0;if(state.timer){clearInterval(state.timer);state.timer=null;}persist();}
+  let audioCtx=null;
+  function sound(type='tap'){if(!state.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioCtx ||= new C();if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);const now=audioCtx.currentTime;osc.type='sine';osc.frequency.setValueAtTime(type==='win'?660:type==='undo'?420:520,now);if(type==='win')osc.frequency.exponentialRampToValueAtTime(990,now+.22);else osc.frequency.exponentialRampToValueAtTime(type==='bad'?190:760,now+.09);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.08,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+(type==='win'?.32:.12));osc.start(now);osc.stop(now+(type==='win'?.34:.14));}catch(e){}}
+  function setStatus(s){$('statusText').textContent=s;}
+  let toastTimer;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
+  function applyTheme(){document.body.classList.toggle('dark',state.dark);$('themeBtn').textContent=state.dark?'☀':'☾';$('themeBtn').setAttribute('aria-label',state.dark?'الوضع الفاتح':'الوضع الداكن');}
+  function updateStats(){const total=state.n*state.n,filled=state.path.length;$('levelNumber').textContent=String(state.level).padStart(2,'0');$('boardSize').textContent=`${state.n} × ${state.n}`;$('cellCount').textContent=`${filled} / ${total}`;$('moveCount').textContent=state.moves;$('progressBar').style.width=(filled/total*100)+'%';$('progressLabel').textContent=Math.round(filled/total*100)+'%';$('nextTarget').textContent=filled===total?'اكتمل المسار!':`الرقم التالي: ${expectedNumber()}`;$('bestScore').textContent=state.best?`المرحلة ${state.best}`:'—';$('chapterLabel').textContent=`رحلة الأرقام · ${state.level} من 100`;$('prevBtn').disabled=state.level<=1;$('nextBtn').disabled=state.level>=state.unlocked||state.level>=100;$('undoBtn').disabled=state.path.length===0||state.completed;$('timerValue').textContent=timeText(elapsedNow());const best=Number(localStorage.getItem(`np_best_time_${state.level}`)||0);$('bestTime').textContent=best?timeText(best):'—';}
+  function svgPoint(cell){const el=boardEl.querySelector(`[data-cell="${cell}"]`);if(!el)return null;const b=boardEl.getBoundingClientRect(),r=el.getBoundingClientRect();return {x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,w:r.width};}
+  function drawPath(pointer=null,animate=false){const svg=$('pathLayer'),w=boardEl.clientWidth,h=boardEl.clientHeight;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('width',w);svg.setAttribute('height',h);const pts=state.path.map(svgPoint).filter(Boolean);let d='';if(pts.length){d=`M ${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++)d+=` L ${pts[i].x} ${pts[i].y}`;if(pointer&&state.drawing)d+=` L ${pointer.x} ${pointer.y}`;}const p=$('routeLine');p.setAttribute('d',d);const cellW=pts[0]?.w||(w/state.n);p.setAttribute('stroke-width',Math.max(5,cellW*.35));p.classList.toggle('winning-line',animate);if(animate){try{const len=p.getTotalLength();p.style.strokeDasharray=`${len} ${len}`;p.style.setProperty('--path-length',String(len));p.style.strokeDashoffset=String(len);p.getBoundingClientRect();p.style.animation='path-travel 1.6s ease-in-out infinite';}catch(e){}}else{p.style.strokeDasharray='none';p.style.strokeDashoffset='0';p.style.animation='none';}}
+  const boardEl=$('board');
+  function render(){boardEl.style.setProperty('--n',state.n);boardEl.querySelectorAll('.cell').forEach(el=>el.remove());const cpMap=new Map(state.checkpoints.map(c=>[c.cell,c.number]));for(let i=0;i<state.n*state.n;i++){const cell=document.createElement('div');cell.className='cell';cell.dataset.cell=i;const pi=state.path.indexOf(i);if(pi>=0){cell.classList.add('path','visited');if(pi===state.path.length-1)cell.classList.add('current');}if(cpMap.has(i)){cell.classList.add('number');const label=document.createElement('span');label.className='number-label';label.textContent=cpMap.get(i);cell.append(label);}if(state.hintCell===i)cell.classList.add('hint');boardEl.append(cell);}drawPath();updateStats();}
+  function saveAndRender(){render();persist();}
+  function startLevel(level,restore=true){state.level=Math.max(1,Math.min(state.unlocked,100,level));let data=null;if(restore){try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&saved.level===state.level&&Array.isArray(saved.solution)&&Array.isArray(saved.checkpoints)&&Array.isArray(saved.path)&&saved.n>=4&&saved.n<=8)data=saved;}catch(e){}}
+    if(data){state.n=data.n;state.solution=data.solution;state.checkpoints=data.checkpoints;state.path=data.path.filter((v,i,a)=>Number.isInteger(v)&&v>=0&&v<state.n*state.n&&(i===0||neighbors(a[i-1],v)));state.moves=Number(data.moves)||0;state.elapsed=Number(data.elapsed)||0;state.completed=!!data.completed&&state.path.length===state.n*state.n;}
+    else{const fresh=makeLevel(state.level);state.n=fresh.n;state.solution=fresh.solution;state.checkpoints=fresh.checkpoints;state.path=[];state.moves=0;state.elapsed=0;state.completed=false;}
+    state.hintCell=null;state.drawing=false;$('winModal').classList.add('hidden');render();applyTheme();$('soundBtn').textContent=state.sound?'♫':'♪';setStatus(state.path.length?'تابع من حيث توقفت':'ابدأ من الرقم 1');startClock();persist();if(state.completed){stopClock();$('winModal').classList.remove('hidden');drawPath(null,true);}}
+  function markBad(cell){const el=boardEl.querySelector(`[data-cell="${cell}"]`);if(el){el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),280);}sound('bad');}
+  function addCell(cell){if(state.completed||!Number.isInteger(cell))return;if(!state.path.length){if(!checkpointAt(cell)||checkpointAt(cell).number!==1){toast('ابدأ من الرقم 1');sound('bad');return;}state.path.push(cell);state.moves++;state.hintCell=null;saveAndRender();sound();setStatus('أحسنت! تابع إلى الرقم 2');return;}
+    const last=state.path[state.path.length-1];if(cell===last)return;if(state.path.length>1&&cell===state.path[state.path.length-2]){undo();return;}if(state.path.includes(cell)){toast('لا يمكنك تكرار الخلية');sound('bad');return;}if(!neighbors(last,cell))return;const cp=checkpointAt(cell);if(cp&&cp.number!==expectedNumber()){markBad(cell);toast(`ابحث عن الرقم ${expectedNumber()} أولاً`);return;}state.path.push(cell);state.moves++;state.hintCell=null;saveAndRender();sound();if(cp)setStatus(cp.number===state.checkpoints.length?'وصلت إلى آخر رقم!':`وصلت إلى الرقم ${cp.number}، تابع`);else setStatus('تابع ملء الخلايا');if(state.path.length===state.n*state.n)checkWin();}
+  function undo(){if(!state.path.length||state.completed)return;state.path.pop();state.moves++;state.hintCell=null;saveAndRender();sound('undo');setStatus(state.path.length?'تم التراجع خطوة':'ابدأ من الرقم 1');}
+  function checkWin(){const passed=state.checkpoints.every((cp,i)=>state.path.indexOf(cp.cell)>=0&&(i===0||state.path.indexOf(cp.cell)>state.path.indexOf(state.checkpoints[i-1].cell)));if(!passed){toast('تأكد من المرور بالأرقام بالترتيب');return;}state.completed=true;stopClock();if(state.level>state.best){state.best=state.level;localStorage.setItem('np_best',String(state.best));}const oldBest=Number(localStorage.getItem(`np_best_time_${state.level}`)||0),t=elapsedNow();if(!oldBest||t<oldBest)localStorage.setItem(`np_best_time_${state.level}`,String(t));state.unlocked=Math.max(state.unlocked,Math.min(100,state.level+1));localStorage.setItem('np_level',String(state.unlocked));const stars=state.moves<=state.n*state.n+2?3:state.moves<=state.n*state.n+8?2:1;$('winMoves').textContent=state.moves;$('winStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);$('winTime').textContent=timeText(t);$('winModal').classList.remove('hidden');drawPath(null,true);persist();sound('win');updateStats();setStatus('ممتاز! اكتملت اللوحة');}
+  function pointerCell(e){const el=document.elementFromPoint(e.clientX,e.clientY);const cell=el&&el.closest('.cell');return cell?Number(cell.dataset.cell):null;}
+  function pointerPosition(e){const r=boardEl.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+  boardEl.addEventListener('pointerdown',e=>{if(state.completed)return;e.preventDefault();state.drawing=true;try{boardEl.setPointerCapture(e.pointerId);}catch(_){}const c=pointerCell(e);if(c!==null)addCell(c);drawPath(pointerPosition(e));});
+  boardEl.addEventListener('pointermove',e=>{if(!state.drawing)return;e.preventDefault();const c=pointerCell(e);if(c!==null)addCell(c);drawPath(pointerPosition(e));});
+  function endDraw(){if(!state.drawing)return;state.drawing=false;drawPath();persist();}
+  boardEl.addEventListener('pointerup',endDraw);boardEl.addEventListener('pointercancel',endDraw);boardEl.addEventListener('lostpointercapture',endDraw);
+  function hint(){if(state.completed)return;if(!state.path.length){const first=state.checkpoints[0].cell;state.hintCell=first;render();toast('ابدأ بالخلية التي تحمل الرقم 1');return;}const target=state.checkpoints.find(c=>!state.path.includes(c.cell)&&c.number===expectedNumber());if(!target){toast('لا توجد خطوة تالية؛ جرّب التراجع');return;}const start=state.path[state.path.length-1],blocked=new Set(state.path),prev=new Map([[start,null]]),q=[start];let found=false;for(let qi=0;qi<q.length&&!found;qi++){const cur=q[qi];if(cur===target.cell){found=true;break;}const ns=[cur-state.n,cur+state.n,cur-1,cur+1].filter(v=>v>=0&&v<state.n*state.n&&neighbors(cur,v));for(const v of ns){if(blocked.has(v)||prev.has(v))continue;const cp=checkpointAt(v);if(cp&&cp.number!==target.number)continue;prev.set(v,cur);q.push(v);}}if(!found){toast('المسار الحالي أغلق الطريق إلى الرقم القادم. تراجع خطوة.');sound('bad');return;}let step=target.cell;while(prev.get(step)!==start&&prev.get(step)!==null)step=prev.get(step);if(prev.get(step)===null){toast('أنت عند الرقم التالي بالفعل');return;}state.hintCell=step;render();const cp=checkpointAt(step);toast(cp?`التلميح: اتجه إلى الرقم ${cp.number}`:'التلميح: اتجه إلى الخلية المحددة');sound();setTimeout(()=>{if(state.hintCell===step){state.hintCell=null;render();}},2400);}
+  $('undoBtn').addEventListener('click',undo);$('resetBtn').addEventListener('click',()=>{if(state.timer)clearInterval(state.timer);state.path=[];state.moves=0;state.elapsed=0;state.completed=false;state.hintCell=null;$('winModal').classList.add('hidden');startClock();saveAndRender();setStatus('ابدأ من الرقم 1');toast('تمت إعادة المحاولة');sound('undo');});$('hintBtn').addEventListener('click',hint);
+  $('continueBtn').addEventListener('click',()=>{if(state.level<state.unlocked)startLevel(state.level+1,false);});$('nextBtn').addEventListener('click',()=>{if(state.level<state.unlocked)startLevel(state.level+1,false);else toast('أكمل هذه المرحلة لفتح التالية');});$('prevBtn').addEventListener('click',()=>{if(state.level>1)startLevel(state.level-1,true);});
+  $('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;localStorage.setItem(SOUND,state.sound?'1':'0');$('soundBtn').textContent=state.sound?'♫':'♪';toast(state.sound?'الصوت مفعّل':'الصوت مكتوم');if(state.sound)sound();});$('themeBtn').addEventListener('click',()=>{state.dark=!state.dark;localStorage.setItem(DARK,state.dark?'1':'0');applyTheme();});
+  window.addEventListener('resize',()=>drawPath(null,state.completed));window.addEventListener('orientationchange',()=>setTimeout(()=>drawPath(null,state.completed),120));if('ResizeObserver'in window){const boardObserver=new ResizeObserver(()=>drawPath(null,state.completed));boardObserver.observe(boardEl);}window.addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();});
+  const savedLevel=Math.max(1,Number(localStorage.getItem('np_level')||1));state.unlocked=Math.min(100,savedLevel);let initial=1;try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Number.isInteger(saved.level)&&saved.level<=state.unlocked)initial=saved.level;}catch(_){}startLevel(initial,true);
+})();
+
+</script>
+</body>
+</html>
