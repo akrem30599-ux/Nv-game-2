@@ -12,10 +12,13 @@
 افتح `index.html` في المتصفح.
 
 ## النشر على GitHub Pages
+يستخدم المستودع GitHub Actions للنشر تلقائياً.
+
 1. افتح Settings ثم Pages في المستودع.
-2. اختر Deploy from a branch.
-3. اختر الفرع main والمجلد /(root)، ثم Save.
-4. انتظر انتهاء النشر وافتح الرابط الذي تعرضه GitHub Pages.
+2. من Build and deployment، اختر GitHub Actions كمصدر للنشر (Source).
+3. ادفع أي تحديث إلى الفرع `main`، أو شغّل سير العمل يدوياً من تبويب Actions عبر اختيار Deploy static content to Pages ثم Run workflow.
+4. افتح تبويب Actions وانتظر حتى يكتمل سير العمل بنجاح.
+5. افتح رابط الموقع الذي يظهر في عملية النشر أو في Settings ثم Pages.
 
 ## ملاحظات
 - اللعبة متوافقة مع شاشات الهواتف.
