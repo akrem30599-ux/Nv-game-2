@@ -152,7 +152,41 @@ body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;backgroun
     if(rand(2))fallback.reverse();
     return fallback;
   }
-  function makeLevel(level){const n=level<5?4:level<13?5:level<25?6:level<45?7:level<65?8:level<85?9:10,solution=makeSolution(n),count=Math.max(4,Math.floor(n*n/4)),indexes=[0];for(let k=1;k<count-1;k++){const ideal=Math.round(k*(solution.length-1)/(count-1));indexes.push(Math.max(indexes[indexes.length-1]+2,Math.min(solution.length-(count-k),ideal+rand(5)-2)));}indexes.push(solution.length-1);return {n,solution,checkpoints:indexes.map((idx,i)=>({cell:solution[idx],number:i+1,index:idx}))};}
+  function countPuzzleSolutions(n,checkpoints,nodeLimit=180000){
+    const total=n*n,numberAt=new Int16Array(total);
+    checkpoints.forEach(cp=>numberAt[cp.cell]=cp.number);
+    const adjacent=Array.from({length:total},(_,v)=>[v-n,v+n,v-1,v+1].filter(w=>w>=0&&w<total&&Math.abs(Math.floor(v/n)-Math.floor(w/n))+Math.abs(v%n-w%n)===1));
+    const used=new Uint8Array(total);let visited=1,nodes=0,solutions=0;
+    function walk(cell,nextNumber){
+      if(++nodes>nodeLimit||solutions>1)return;
+      if(visited===total){if(nextNumber===checkpoints.length+1)solutions++;return;}
+      for(const next of adjacent[cell]){
+        if(used[next])continue;
+        const clue=numberAt[next];
+        if(clue&&clue!==nextNumber)continue;
+        used[next]=1;visited++;
+        walk(next,clue?nextNumber+1:nextNumber);
+        visited--;used[next]=0;
+        if(solutions>1||nodes>nodeLimit)return;
+      }
+    }
+    used[checkpoints[0].cell]=1;walk(checkpoints[0].cell,2);
+    return nodes>nodeLimit?-1:solutions;
+  }
+  function makeLevel(level){
+    const n=level<5?4:level<13?5:level<25?6:level<45?7:level<65?8:level<85?9:10,total=n*n;
+    for(const ratio of [.5,.6,.7,1]){
+      const count=Math.max(4,Math.floor(total*ratio));
+      for(let attempt=0;attempt<10;attempt++){
+        const solution=makeSolution(n),indexes=Array.from({length:count},(_,k)=>Math.round(k*(total-1)/(count-1)));
+        const checkpoints=indexes.map((idx,i)=>({cell:solution[idx],number:i+1,index:idx}));
+        if(countPuzzleSolutions(n,checkpoints)===1)return {n,solution,checkpoints};
+      }
+    }
+    // A complete sequence of numbered cells is a safe, uniquely solvable fallback.
+    const solution=makeSolution(n);
+    return {n,solution,checkpoints:solution.map((cell,index)=>({cell,number:index+1,index}))};
+  }
   function checkpointAt(cell){return state.checkpoints.find(c=>c.cell===cell);}
   function expectedNumber(){return state.path.filter(c=>checkpointAt(c)).length+1;}
   function neighbors(a,b){return Math.abs(Math.floor(a/state.n)-Math.floor(b/state.n))+Math.abs(a%state.n-b%state.n)===1;}
