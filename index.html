@@ -176,33 +176,37 @@ body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;backgroun
   }
   function makeLevel(level){
     const n=level<5?4:level<13?5:level<25?6:level<45?7:level<65?8:level<85?9:10,total=n*n;
-    const targetRatio=level<=15?.35:level<=30?.32:level<=45?.29:level<=60?.26:level<=80?.23:.20;
-    const target=Math.max(4,Math.ceil(total*targetRatio));
-    const maxClues=Math.max(target,Math.ceil(total*.35));
-    const counts=[];
-    for(let count=target;count<=maxClues;count+=Math.max(1,Math.ceil(total*.02)))counts.push(count);
-    if(counts[counts.length-1]!==maxClues)counts.push(maxClues);
-    for(const count of counts){
-      for(let attempt=0;attempt<3;attempt++){
-        const solution=makeSolution(n),indexes=[0],gap=(total-1)/(count-1);
-        for(let k=1;k<count-1;k++){
-          const ideal=k*gap,jitter=(Math.random()-.5)*Math.min(1.2,gap*.22);
-          indexes.push(Math.max(indexes[indexes.length-1]+1,Math.min(total-2,Math.round(ideal+jitter))));
+    const minClues=Math.max(4,Math.floor(total*.20));
+    const maxClues=Math.max(minClues,Math.floor(total*.35));
+    let best=null;
+    // Begin with a fully constrained route, then remove clues only when the solver
+    // proves that the reduced puzzle still has exactly one complete solution.
+    for(let routeTry=0;routeTry<3;routeTry++){
+      const solution=makeSolution(n);
+      let indexes=solution.map((_,index)=>index);
+      for(let pass=0;pass<3&&indexes.length>maxClues;pass++){
+        const order=indexes.slice(1,-1);
+        for(let i=order.length-1;i>0;i--){const j=rand(i+1);[order[i],order[j]]=[order[j],order[i]];}
+        for(const removeIndex of order){
+          if(indexes.length<=maxClues)break;
+          const candidate=indexes.filter(index=>index!==removeIndex);
+          const checkpoints=candidate.map((index,i)=>({cell:solution[index],number:i+1,index}));
+          if(countPuzzleSolutions(n,checkpoints,6000)===1)indexes=candidate;
         }
-        indexes.push(total-1);
-        const checkpoints=indexes.map((idx,i)=>({cell:solution[idx],number:i+1,index:idx}));
-        if(countPuzzleSolutions(n,checkpoints,45000)===1)return {n,solution,checkpoints};
       }
+      if(!best||indexes.length<best.indexes.length)best={solution,indexes};
+      if(best.indexes.length<=maxClues||best.indexes.length<=minClues)break;
     }
-    const solution=makeSolution(n);
-    return {n,solution,checkpoints:solution.map((cell,index)=>({cell,number:index+1,index}))};
+    const chosen=best||{solution:makeSolution(n),indexes:Array.from({length:total},(_,i)=>i)};
+    const checkpoints=chosen.indexes.map((index,i)=>({cell:chosen.solution[index],number:i+1,index}));
+    return {n,solution:chosen.solution,checkpoints};
   }
   function checkpointAt(cell){return state.checkpoints.find(c=>c.cell===cell);}
   function expectedNumber(){return state.path.filter(c=>checkpointAt(c)).length+1;}
   function neighbors(a,b){return Math.abs(Math.floor(a/state.n)-Math.floor(b/state.n))+Math.abs(a%state.n-b%state.n)===1;}
   function timeText(s){s=Math.max(0,Math.floor(s));return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
   function elapsedNow(){return state.elapsed+(state.startedAt?Math.floor((Date.now()-state.startedAt)/1000):0);}
-  function persist(){const data={version:3,level:state.level,n:state.n,solution:state.solution,checkpoints:state.checkpoints,path:state.path,moves:state.moves,elapsed:elapsedNow(),completed:state.completed};try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){}}
+  function persist(){const data={version:4,level:state.level,n:state.n,solution:state.solution,checkpoints:state.checkpoints,path:state.path,moves:state.moves,elapsed:elapsedNow(),completed:state.completed};try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){}}
   function startClock(){if(state.timer)clearInterval(state.timer);state.startedAt=Date.now();state.timer=setInterval(()=>{$('timerValue').textContent=timeText(elapsedNow());},500);}
   function pauseClock(){if(!state.startedAt)return;state.elapsed=elapsedNow();state.startedAt=0;if(state.timer){clearInterval(state.timer);state.timer=null;}persist();}
   function resumeClock(){if(!state.completed&&!document.hidden&&!state.startedAt)startClock();}
@@ -218,7 +222,7 @@ body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;backgroun
   const boardEl=$('board');
   function render(){boardEl.style.setProperty('--n',state.n);boardEl.querySelectorAll('.cell').forEach(el=>el.remove());const cpMap=new Map(state.checkpoints.map(c=>[c.cell,c.number]));for(let i=0;i<state.n*state.n;i++){const cell=document.createElement('div');cell.className='cell';cell.dataset.cell=i;const pi=state.path.indexOf(i);if(pi>=0){cell.classList.add('path','visited');if(pi===state.path.length-1)cell.classList.add('current');}if(cpMap.has(i)){cell.classList.add('number');const label=document.createElement('span');label.className='number-label';label.textContent=cpMap.get(i);cell.append(label);}if(state.hintCell===i)cell.classList.add('hint');boardEl.append(cell);}drawPath();updateStats();}
   function saveAndRender(){render();persist();}
-  function startLevel(level,restore=true){state.level=Math.max(1,Math.min(state.unlocked,100,level));let data=null;if(restore){try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&saved.level===state.level&&!(saved.version<3&&Array.isArray(saved.path)&&saved.path.length===0)&&Array.isArray(saved.solution)&&Array.isArray(saved.checkpoints)&&Array.isArray(saved.path)&&saved.n>=4&&saved.n<=10)data=saved;}catch(e){}}
+  function startLevel(level,restore=true){state.level=Math.max(1,Math.min(state.unlocked,100,level));let data=null;if(restore){try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&saved.level===state.level&&!(saved.version<4&&Array.isArray(saved.path)&&saved.path.length===0)&&Array.isArray(saved.solution)&&Array.isArray(saved.checkpoints)&&Array.isArray(saved.path)&&saved.n>=4&&saved.n<=10)data=saved;}catch(e){}}
     if(data){state.n=data.n;state.solution=data.solution;state.checkpoints=data.checkpoints;state.path=data.path.filter((v,i,a)=>Number.isInteger(v)&&v>=0&&v<state.n*state.n&&(i===0||neighbors(a[i-1],v)));state.moves=Number(data.moves)||0;state.elapsed=Number(data.elapsed)||0;state.completed=!!data.completed&&state.path.length===state.n*state.n;}
     else{const fresh=makeLevel(state.level);state.n=fresh.n;state.solution=fresh.solution;state.checkpoints=fresh.checkpoints;state.path=[];state.moves=0;state.elapsed=0;state.completed=false;}
     state.hintCell=null;state.drawing=false;$('winModal').classList.add('hidden');render();applyTheme();$('soundBtn').textContent=state.sound?'♫':'♪';setStatus(state.path.length?'تابع من حيث توقفت':'ابدأ من الرقم 1');startClock();persist();if(state.completed){stopClock();$('winModal').classList.remove('hidden');drawPath(null,true);}}
