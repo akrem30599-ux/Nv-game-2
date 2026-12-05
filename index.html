@@ -19,8 +19,43 @@
 <div id="toast" class="toast"></div><div id="modal" class="modal hide"><div class="modalcard"><div class="star">★</div><p class="eyebrow">أحسنت!</p><h2>اكتمل المسار</h2><p>ملأت جميع الخلايا ووصلت الأرقام بالترتيب.</p><h2 id="rating" style="color:#6b5ce7">★★★</h2><p id="result"></p><button class="primary" id="continue">المرحلة التالية ←</button></div></div>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),s={level:1,n:4,solution:[],marks:[],path:[],moves:0,drawing:false,hint:null,done:false,best:+localStorage.np_best||0};
-function rnd(n){return Math.floor(Math.random()*n)}function solution(n){let rs=Array.from({length:n},(_,i)=>i),cs=rs.slice();if(rnd(2))rs.reverse();if(rnd(2))cs.reverse();let p=[];rs.forEach((r,i)=>(i%2?cs.slice().reverse():cs).forEach(c=>p.push(r*n+c)));if(rnd(2))p.reverse();return p}
-function create(level){let n=level<5?4:level<13?5:level<25?6:level<45?7:8,p=solution(n),k=Math.min(Math.floor(n*n/4),Math.max(4,Math.floor(n*n/3))),ix=[0];for(let j=1;j<k-1;j++){let ideal=Math.round(j*(p.length-1)/(k-1));ix.push(Math.max(ix.at(-1)+2,Math.min(p.length-(k-j),ideal+rnd(3)-1)))}ix.push(p.length-1);return{n,p,marks:ix.map((v,i)=>({cell:p[v],num:i+1}))}}
+function rnd(n){return Math.floor(Math.random()*n)}
+// Generate a randomized Hamiltonian path. Warnsdorff ordering avoids the obvious
+// row-by-row snake while keeping every generated board fully solvable.
+function solution(n){
+ const total=n*n,starts=[0,n-1,(n-1)*n,total-1].sort(()=>Math.random()-.5);
+ for(const start of starts){
+  const path=[start],used=new Uint8Array(total);let nodes=0;used[start]=1;
+  function dfs(cur){
+   if(path.length===total)return true;
+   if(++nodes>120000)return false;
+   const r=Math.floor(cur/n),c=cur%n;let cand=[];
+   if(r)cand.push(cur-n);if(r<n-1)cand.push(cur+n);if(c)cand.push(cur-1);if(c<n-1)cand.push(cur+1);
+   cand=cand.filter(x=>!used[x]).map(x=>{
+    const rr=Math.floor(x/n),cc=x%n;let degree=0;
+    if(rr)degree+=!used[x-n];if(rr<n-1)degree+=!used[x+n];
+    if(cc)degree+=!used[x-1];if(cc<n-1)degree+=!used[x+1];
+    return{x,degree,tie:Math.random()};
+   }).sort((a,b)=>a.degree-b.degree||a.tie-b.tie);
+   for(const q of cand){used[q.x]=1;path.push(q.x);if(dfs(q.x))return true;path.pop();used[q.x]=0;}
+   return false;
+  }
+  if(dfs(start))return path;
+ }
+ // A safe fallback is retained in case a very slow device exhausts every search.
+ const p=[];for(let r=0;r<n;r++)(r%2?[...Array(n).keys()].reverse():[...Array(n).keys()]).forEach(c=>p.push(r*n+c));return p;
+}
+function create(level){
+ const n=level<5?4:level<13?5:level<25?6:level<45?7:8,p=solution(n);
+ const k=level<5?4:level<13?5:level<25?6:level<45?7:8,ix=[0];
+ for(let j=1;j<k-1;j++){
+  const ideal=Math.round(j*(p.length-1)/(k-1)),spread=Math.max(1,Math.floor(p.length/(k*3)));
+  const candidate=ideal+rnd(spread*2+1)-spread;
+  ix.push(Math.max(ix[ix.length-1]+3,Math.min(p.length-(k-j)*3,candidate)));
+ }
+ ix.push(p.length-1);
+ return{n,p,marks:ix.map((v,i)=>({cell:p[v],num:i+1}))};
+}
 function start(level){s.level=Math.max(1,Math.min(100,level));let d=create(s.level);s.n=d.n;s.solution=d.p;s.marks=d.marks;s.path=[];s.moves=0;s.hint=null;s.done=false;$('modal').classList.add('hide');draw();status('ابدأ من الرقم 1')}
 function mark(c){return s.marks.find(x=>x.cell===c)}function expected(){return s.path.filter(c=>mark(c)).length+1}function adjacent(a,b){return Math.abs(Math.floor(a/s.n)-Math.floor(b/s.n))+Math.abs(a%s.n-b%s.n)===1}
 function draw(){let b=$('board');b.style.setProperty('--n',s.n);b.innerHTML='';let map=new Map(s.marks.map(x=>[x.cell,x.num]));for(let i=0;i<s.n*s.n;i++){let e=document.createElement('div');e.className='cell';e.dataset.cell=i;let pi=s.path.indexOf(i);if(pi>=0){e.classList.add('path','visited');if(pi===s.path.length-1)e.classList.add('current')}if(map.has(i)){e.classList.add('number');let x=document.createElement('span');x.className='num';x.textContent=map.get(i);e.append(x)}if(s.hint===i)e.classList.add('hint');b.append(e)}update()}
