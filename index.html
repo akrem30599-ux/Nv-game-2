@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.cell.pop-in,.cell.ripple:after{animation:none!important}}
 /* Special diamond stages: preserve the proven orthogonal puzzle graph. */
 .board.diamond-stage{transform:rotate(45deg) scale(.70);transform-origin:center center}
-.board.diamond-stage .path-layer{display:none}
+.board.diamond-stage .path-layer{display:block;z-index:2;overflow:visible;pointer-events:none}
 .board.diamond-stage .cell>*{transform:rotate(-45deg)}
 .board.diamond-stage .cell{border-radius:clamp(2px,1vw,7px)}
 .home-extra{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:2px}.home-extra button{min-height:42px;border-radius:14px;background:#ffffff16;border:1px solid #ffffff35;color:white;font-size:14px}
@@ -210,7 +210,7 @@ body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659
   function icon(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+name+'"/></svg>';}
   function applyTheme(){document.body.classList.toggle('dark',state.dark);document.body.classList.toggle('zen',state.zen);document.body.dataset.palette=state.palette;document.body.dataset.surface=state.surface;$('themeBtn').innerHTML=icon(state.dark?'sun':'moon');$('themeBtn').setAttribute('aria-label',state.dark?'الوضع الفاتح':'الوضع الداكن');$('zenToggle').textContent=state.zen?'مفعّل':'متوقف';$('hapticToggle').textContent=state.haptic?'مفعّل':'متوقف';$('ambientToggle').textContent=state.ambient?'مفعّل':'متوقف';document.querySelectorAll('[data-palette]').forEach(b=>b.classList.toggle('active',b.dataset.palette===state.palette));document.querySelectorAll('[data-surface]').forEach(b=>b.classList.toggle('active',b.dataset.surface===state.surface));if(state.ambient&&state.sound)ambientStart();else ambientStop();}
   function updateStats(){const total=state.n*state.n,filled=state.path.length,next=expectedNumber();$('gameScreen').classList.toggle('zen',state.zen);$('levelNumber').textContent=String(state.level).padStart(2,'0');$('boardSize').textContent=state.n+' × '+state.n+(state.level%10===0?' · تحدي الماس':'');$('cellCount').textContent=filled+' / '+total;$('moveCount').textContent=state.moves;$('progressBar').style.width=(filled/total*100)+'%';$('progressLabel').textContent=Math.round(filled/total*100)+'%';$('nextTarget').textContent=filled===total?'اكتمل المسار!':'الرقم '+next;$('targetNumber').textContent=filled===total?'تم':next;$('bestScore').textContent=state.best?'المرحلة '+state.best:'—';$('chapterLabel').textContent='رحلة الأرقام · '+state.level+' من 100';$('prevBtn').disabled=state.level<=1;$('nextBtn').disabled=state.level>=state.unlocked||state.level>=100;$('undoBtn').disabled=state.path.length===0||state.completed;$('timerValue').textContent=timeText(elapsedNow());const best=Number(localStorage.getItem('np_best_time_'+state.level)||0);$('bestTime').textContent=best?timeText(best):'—';}
-  function svgPoint(cell){const el=boardEl.querySelector(`[data-cell="${cell}"]`);if(!el)return null;const b=boardEl.getBoundingClientRect(),r=el.getBoundingClientRect();return {x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2,w:r.width};}
+  function svgPoint(cell){const el=boardEl.querySelector(`[data-cell="${cell}"]`);if(!el)return null;return {x:el.offsetLeft+el.offsetWidth/2,y:el.offsetTop+el.offsetHeight/2,w:el.offsetWidth};}
   function drawPath(pointer=null,animate=false){const svg=$('pathLayer'),w=boardEl.clientWidth,h=boardEl.clientHeight;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('width',w);svg.setAttribute('height',h);const pts=state.path.map(svgPoint).filter(Boolean);let d='';if(pts.length){d=`M ${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++)d+=` L ${pts[i].x} ${pts[i].y}`;if(pointer&&state.drawing)d+=` L ${pointer.x} ${pointer.y}`;}const p=$('routeLine');p.setAttribute('d',d);const cellW=pts[0]?.w||(w/state.n);p.setAttribute('stroke-width',Math.max(5,cellW*.35));p.classList.toggle('winning-line',animate);if(animate){try{const len=p.getTotalLength();p.style.strokeDasharray=`${len} ${len}`;p.style.setProperty('--path-length',String(len));p.style.strokeDashoffset=String(len);p.getBoundingClientRect();p.style.animation='path-travel 1.6s ease-in-out infinite';}catch(e){}}else{p.style.strokeDasharray='none';p.style.strokeDashoffset='0';p.style.animation='none';}}
   function showScreen(name){if(name!=='game'){levelRequestToken++;showLoading(false);pauseClock();ambientStop();}else if(state.ambient&&state.sound)ambientStart();const screens={home:'homeScreen',map:'mapScreen',game:'gameScreen',win:'winModal',settings:'settingsScreen',collection:'collectionScreen'};Object.entries(screens).forEach(([key,id])=>$(id).classList.toggle('hidden',key!==name));}
   function boardSizeForLevel(level){return level<5?4:level<13?5:level<25?6:level<45?7:level<65?8:level<85?9:10;}
@@ -257,19 +257,21 @@ body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659
   function undo(){if(!state.path.length||state.completed)return;state.path.pop();state.moves++;state.hintCell=null;saveAndRender();sound('undo',state.path.length);setStatus(state.path.length?'تم التراجع خطوة':'ابدأ من الرقم 1');}
   function animateCell(cell,ripple){const el=boardEl.querySelector('[data-cell="'+cell+'"]');if(!el)return;el.classList.remove('pop-in','ripple');void el.offsetWidth;el.classList.add('pop-in');if(ripple)el.classList.add('ripple');}
   function checkWin(){const passed=state.checkpoints.every((cp,i)=>state.path.indexOf(cp.cell)>=0&&(i===0||state.path.indexOf(cp.cell)>state.path.indexOf(state.checkpoints[i-1].cell)));if(!passed){toast('تأكد من المرور بالأرقام بالترتيب');return;}state.completed=true;stopClock();if(state.daily)completeDaily();if(!state.daily&&state.level>state.best){state.best=state.level;localStorage.setItem('np_best',String(state.best));}const oldBest=Number(localStorage.getItem(`np_best_time_${state.level}`)||0),t=elapsedNow();if(!state.daily&&(!oldBest||t<oldBest))localStorage.setItem(`np_best_time_${state.level}`,String(t));if(!state.daily){state.unlocked=Math.max(state.unlocked,Math.min(100,state.level+1));localStorage.setItem('np_level',String(state.unlocked));}const stars=state.moves<=state.n*state.n+2?3:state.moves<=state.n*state.n+8?2:1;if(!state.daily){earnedStars[state.level]=Math.max(Number(earnedStars[state.level]||0),stars);localStorage.setItem(STARS,JSON.stringify(earnedStars));const nextLevel=state.level+1;if(nextLevel<=100){if(isChapterStart(nextLevel)&&starTotal()<requiredStarsForLevel(nextLevel))state.unlocked=Math.max(state.unlocked,state.level);else state.unlocked=Math.max(state.unlocked,nextLevel);}if(state.unlocked<100&&isChapterStart(state.unlocked+1)&&starTotal()>=requiredStarsForLevel(state.unlocked+1))state.unlocked++;localStorage.setItem('np_level',String(state.unlocked));}$('winMoves').textContent=state.moves;$('winTime').textContent=timeText(t);renderWinStars(stars);showScreen('win');showConfetti();drawPath(null,true);persist();sound('win');updateStats();renderMap();setStatus('ممتاز! اكتملت اللوحة');}
+  function pointerPosition(e){
+    const rect=boardEl.getBoundingClientRect(),style=getComputedStyle(boardEl),matrix=new DOMMatrix(style.transform==='none'?'matrix(1,0,0,1,0,0)':style.transform);
+    const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2),local=matrix.inverse().transformPoint(new DOMPoint(dx,dy));
+    return {x:local.x+boardEl.clientWidth/2,y:local.y+boardEl.clientHeight/2};
+  }
   function pointerCell(e){
     const el=document.elementFromPoint(e.clientX,e.clientY),cell=el&&el.closest('.cell');
     if(cell)return Number(cell.dataset.cell);
-    const rect=boardEl.getBoundingClientRect(),n=state.n,gap=parseFloat(getComputedStyle(boardEl).columnGap)||0;
-    const step=(rect.width-gap*(n-1))/n;if(step<=0)return null;
-    const x=e.clientX-rect.left,y=e.clientY-rect.top,tolerance=step*.28;
-    if(x< -tolerance||y< -tolerance||x>rect.width+tolerance||y>rect.height+tolerance)return null;
-    const col=Math.max(0,Math.min(n-1,Math.floor((x+gap/2)/(step+gap))));
-    const row=Math.max(0,Math.min(n-1,Math.floor((y+gap/2)/(step+gap))));
+    const n=state.n,gap=parseFloat(getComputedStyle(boardEl).columnGap)||0,p=pointerPosition(e),step=(boardEl.clientWidth-gap*(n-1))/n;
+    if(step<=0||p.x<0||p.y<0||p.x>boardEl.clientWidth||p.y>boardEl.clientHeight)return null;
+    const col=Math.max(0,Math.min(n-1,Math.floor((p.x+gap/2)/(step+gap))));
+    const row=Math.max(0,Math.min(n-1,Math.floor((p.y+gap/2)/(step+gap))));
     const cx=col*(step+gap)+step/2,cy=row*(step+gap)+step/2;
-    return Math.hypot(x-cx,y-cy)<=step*.78?row*n+col:null;
+    return Math.hypot(p.x-cx,p.y-cy)<=step*.78?row*n+col:null;
   }
-  function pointerPosition(e){const r=boardEl.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
   boardEl.addEventListener('pointerdown',e=>{if(state.completed)return;e.preventDefault();state.drawing=true;try{boardEl.setPointerCapture(e.pointerId);}catch(_){}const c=pointerCell(e);if(c!==null)addCell(c);drawPath(pointerPosition(e));});
   boardEl.addEventListener('pointermove',e=>{if(!state.drawing)return;e.preventDefault();const c=pointerCell(e);if(c!==null)addCell(c);drawPath(pointerPosition(e));});
   function endDraw(){if(!state.drawing)return;state.drawing=false;drawPath();persist();}
