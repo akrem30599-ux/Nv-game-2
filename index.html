@@ -7,6 +7,7 @@
   <title>NUMBER PATH — مسار الأرقام</title>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap');
 
 :root{--ink:#202544;--muted:#8990a8;--purple:#6b5ce7;--pink:#ff6fae;--cyan:#42c9d8;--yellow:#ffc857;--green:#30c995;--paper:#f6f8ff;--line:#e9ecf7}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 5%,#fff0f6 0,transparent 28%),radial-gradient(circle at 95% 30%,#e7faff 0,transparent 27%),var(--paper);color:var(--ink);font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;min-height:100vh;touch-action:pan-y}
@@ -24,7 +25,7 @@ footer{display:flex;justify-content:space-between;align-items:center;margin:17px
 @media(min-width:500px){.app{padding-top:25px}.hero h1{font-size:31px}.board{gap:8px}.cell{border-radius:14px}}
 
 
-.top-actions{display:flex;gap:8px}.board{position:relative;isolation:isolate}.path-layer{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}.cell{z-index:2}.cell.path{background:rgba(233,230,255,.48)}.cell.current{background:rgba(107,92,231,.45)}.number-label{position:relative;z-index:4;text-shadow:0 1px 2px #fff,0 0 5px #fff}.cell.current .number-label{color:#fff;text-shadow:0 1px 3px #4432b7,0 0 5px #4432b7}.cell.hint{z-index:5}.time-row{display:flex;justify-content:space-between;margin:8px 4px 0;color:var(--muted);font-size:11px}.time-row b{font:900 12px Nunito;color:var(--purple);direction:ltr;display:inline-block}.controls{grid-template-columns:repeat(3,1fr)}.controls button:disabled,.text-btn:disabled{opacity:.38;filter:grayscale(.4)}.controls button:disabled{cursor:not-allowed}.win-stats{gap:20px}.win-stats>div{min-width:54px}.win-stats b{font-size:17px}
+.top-actions{display:flex;gap:8px}.brand-mark{display:flex;align-items:center;justify-content:center;direction:ltr;white-space:nowrap;flex-shrink:0;gap:0}.board{position:relative;isolation:isolate}.path-layer{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}.cell{z-index:auto}.cell.current{transform:none}.cell.path{background:rgba(233,230,255,.48)}.cell.current{background:rgba(107,92,231,.45)}.number-label{position:relative;z-index:4;text-shadow:0 1px 2px #fff,0 0 5px #fff}.cell.number.path .number-label{background:#fff;color:#6b5ce7;text-shadow:none;border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center}.cell.current .number-label{color:#fff;text-shadow:0 1px 3px #4432b7,0 0 5px #4432b7}.cell.hint{z-index:5}.time-row{display:flex;justify-content:space-between;margin:8px 4px 0;color:var(--muted);font-size:11px}.time-row b{font:900 12px Nunito;color:var(--purple);direction:ltr;display:inline-block}.controls{grid-template-columns:repeat(3,1fr)}.controls button:disabled,.text-btn:disabled{opacity:.38;filter:grayscale(.4)}.controls button:disabled{cursor:not-allowed}.win-stats{gap:20px}.win-stats>div{min-width:54px}.win-stats b{font-size:17px}
 @keyframes path-travel{0%{stroke-dashoffset:var(--path-length,1000)}100%{stroke-dashoffset:0}}
 body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;background:radial-gradient(circle at 8% 5%,#35253b 0,transparent 28%),radial-gradient(circle at 95% 30%,#17333b 0,transparent 27%),var(--paper);color:var(--ink)}body.dark .game-card,body.dark .stat,body.dark .level-pill,body.dark .icon-btn,body.dark .secondary-btn{background:#242941;border-color:#343a58;color:#e9e8ff}body.dark .cell{background:#2a304b;border-color:#3a4261}body.dark .cell.path{background:rgba(108,91,231,.22)}body.dark .cell.current{background:rgba(107,92,231,.65)}body.dark .cell.number{background:#51432c;border-color:#79613a}body.dark .number-label{text-shadow:0 1px 3px #242941,0 0 5px #242941}body.dark .cell.current .number-label{color:#fff}body.dark .moves{background:#30304f}body.dark .progress-track{background:#303650}body.dark .howto{background:#1d3545;border-color:#29485a}body.dark .how-icon{background:#2a4051}body.dark .modal-card{background:#252a43;color:#f0efff}body.dark .modal-card>p:not(.eyebrow){color:#b6bdd3}body.dark .win-stats small{color:#b6bdd3}body.dark .time-row b{color:#b9aaff}body.dark .stat-icon{background:#38345f}body.dark .stat:nth-child(2) .stat-icon{background:#20434e}body.dark .stat:nth-child(3) .stat-icon{background:#51432c}
 @media(max-width:360px){.app{padding:13px 12px}.hero h1{font-size:23px}.controls button{font-size:12px;padding:10px 4px}.game-card{padding:11px 9px}.board{gap:4px}.cell{border-radius:8px}}
@@ -175,15 +176,24 @@ body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;backgroun
   }
   function makeLevel(level){
     const n=level<5?4:level<13?5:level<25?6:level<45?7:level<65?8:level<85?9:10,total=n*n;
-    for(const ratio of [.5,.6,.7,1]){
-      const count=Math.max(4,Math.floor(total*ratio));
-      for(let attempt=0;attempt<10;attempt++){
-        const solution=makeSolution(n),indexes=Array.from({length:count},(_,k)=>Math.round(k*(total-1)/(count-1)));
+    const targetRatio=level<=15?.35:level<=30?.32:level<=45?.29:level<=60?.26:level<=80?.23:.20;
+    const target=Math.max(4,Math.ceil(total*targetRatio));
+    const maxClues=Math.max(target,Math.ceil(total*.35));
+    const counts=[];
+    for(let count=target;count<=maxClues;count+=Math.max(1,Math.ceil(total*.02)))counts.push(count);
+    if(counts[counts.length-1]!==maxClues)counts.push(maxClues);
+    for(const count of counts){
+      for(let attempt=0;attempt<3;attempt++){
+        const solution=makeSolution(n),indexes=[0],gap=(total-1)/(count-1);
+        for(let k=1;k<count-1;k++){
+          const ideal=k*gap,jitter=(Math.random()-.5)*Math.min(1.2,gap*.22);
+          indexes.push(Math.max(indexes[indexes.length-1]+1,Math.min(total-2,Math.round(ideal+jitter))));
+        }
+        indexes.push(total-1);
         const checkpoints=indexes.map((idx,i)=>({cell:solution[idx],number:i+1,index:idx}));
-        if(countPuzzleSolutions(n,checkpoints)===1)return {n,solution,checkpoints};
+        if(countPuzzleSolutions(n,checkpoints,45000)===1)return {n,solution,checkpoints};
       }
     }
-    // A complete sequence of numbered cells is a safe, uniquely solvable fallback.
     const solution=makeSolution(n);
     return {n,solution,checkpoints:solution.map((cell,index)=>({cell,number:index+1,index}))};
   }
@@ -194,7 +204,9 @@ body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;backgroun
   function elapsedNow(){return state.elapsed+(state.startedAt?Math.floor((Date.now()-state.startedAt)/1000):0);}
   function persist(){const data={version:3,level:state.level,n:state.n,solution:state.solution,checkpoints:state.checkpoints,path:state.path,moves:state.moves,elapsed:elapsedNow(),completed:state.completed};try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){}}
   function startClock(){if(state.timer)clearInterval(state.timer);state.startedAt=Date.now();state.timer=setInterval(()=>{$('timerValue').textContent=timeText(elapsedNow());},500);}
-  function stopClock(){state.elapsed=elapsedNow();state.startedAt=0;if(state.timer){clearInterval(state.timer);state.timer=null;}persist();}
+  function pauseClock(){if(!state.startedAt)return;state.elapsed=elapsedNow();state.startedAt=0;if(state.timer){clearInterval(state.timer);state.timer=null;}persist();}
+  function resumeClock(){if(!state.completed&&!document.hidden&&!state.startedAt)startClock();}
+  function stopClock(){pauseClock();persist();}
   let audioCtx=null;
   function sound(type='tap'){if(!state.sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;audioCtx ||= new C();if(audioCtx.state==='suspended')audioCtx.resume();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);const now=audioCtx.currentTime;osc.type='sine';osc.frequency.setValueAtTime(type==='win'?660:type==='undo'?420:520,now);if(type==='win')osc.frequency.exponentialRampToValueAtTime(990,now+.22);else osc.frequency.exponentialRampToValueAtTime(type==='bad'?190:760,now+.09);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.08,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+(type==='win'?.32:.12));osc.start(now);osc.stop(now+(type==='win'?.34:.14));}catch(e){}}
   function setStatus(s){$('statusText').textContent=s;}
@@ -221,11 +233,23 @@ body.dark{--ink:#f0efff;--muted:#a7acc4;--paper:#15182b;--line:#333650;backgroun
   boardEl.addEventListener('pointermove',e=>{if(!state.drawing)return;e.preventDefault();const c=pointerCell(e);if(c!==null)addCell(c);drawPath(pointerPosition(e));});
   function endDraw(){if(!state.drawing)return;state.drawing=false;drawPath();persist();}
   boardEl.addEventListener('pointerup',endDraw);boardEl.addEventListener('pointercancel',endDraw);boardEl.addEventListener('lostpointercapture',endDraw);
-  function hint(){if(state.completed)return;if(!state.path.length){const first=state.checkpoints[0].cell;state.hintCell=first;render();toast('ابدأ بالخلية التي تحمل الرقم 1');return;}const target=state.checkpoints.find(c=>!state.path.includes(c.cell)&&c.number===expectedNumber());if(!target){toast('لا توجد خطوة تالية؛ جرّب التراجع');return;}const start=state.path[state.path.length-1],blocked=new Set(state.path),prev=new Map([[start,null]]),q=[start];let found=false;for(let qi=0;qi<q.length&&!found;qi++){const cur=q[qi];if(cur===target.cell){found=true;break;}const ns=[cur-state.n,cur+state.n,cur-1,cur+1].filter(v=>v>=0&&v<state.n*state.n&&neighbors(cur,v));for(const v of ns){if(blocked.has(v)||prev.has(v))continue;const cp=checkpointAt(v);if(cp&&cp.number!==target.number)continue;prev.set(v,cur);q.push(v);}}if(!found){toast('المسار الحالي أغلق الطريق إلى الرقم القادم. تراجع خطوة.');sound('bad');return;}let step=target.cell;while(prev.get(step)!==start&&prev.get(step)!==null)step=prev.get(step);if(prev.get(step)===null){toast('أنت عند الرقم التالي بالفعل');return;}state.hintCell=step;render();const cp=checkpointAt(step);toast(cp?`التلميح: اتجه إلى الرقم ${cp.number}`:'التلميح: اتجه إلى الخلية المحددة');sound();setTimeout(()=>{if(state.hintCell===step){state.hintCell=null;render();}},2400);}
+  function hint(){
+    if(state.completed)return;
+    if(!state.path.length){const first=state.solution[0];state.hintCell=first;render();toast('ابدأ بالخلية التي تحمل الرقم 1');return;}
+    const followsSolution=state.path.every((cell,index)=>cell===state.solution[index]);
+    if(!followsSolution){toast('مسارك ابتعد عن الحل. تراجع حتى تعود إلى المسار الصحيح.');sound('bad');return;}
+    const step=state.solution[state.path.length];
+    if(step===undefined){toast('أكملت المسار بالفعل');return;}
+    state.hintCell=step;render();
+    const cp=checkpointAt(step);
+    toast(cp?('التلميح: اتجه إلى الرقم '+cp.number):'التلميح: اتجه إلى الخلية المحددة');
+    sound();
+    setTimeout(()=>{if(state.hintCell===step){state.hintCell=null;render();}},2400);
+  }
   $('undoBtn').addEventListener('click',undo);$('resetBtn').addEventListener('click',()=>{if(state.timer)clearInterval(state.timer);state.path=[];state.moves=0;state.elapsed=0;state.completed=false;state.hintCell=null;$('winModal').classList.add('hidden');startClock();saveAndRender();setStatus('ابدأ من الرقم 1');toast('تمت إعادة المحاولة');sound('undo');});$('hintBtn').addEventListener('click',hint);
   $('continueBtn').addEventListener('click',()=>{if(state.level<state.unlocked)startLevel(state.level+1,false);});$('nextBtn').addEventListener('click',()=>{if(state.level<state.unlocked)startLevel(state.level+1,false);else toast('أكمل هذه المرحلة لفتح التالية');});$('prevBtn').addEventListener('click',()=>{if(state.level>1)startLevel(state.level-1,true);});
   $('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;localStorage.setItem(SOUND,state.sound?'1':'0');$('soundBtn').textContent=state.sound?'♫':'♪';toast(state.sound?'الصوت مفعّل':'الصوت مكتوم');if(state.sound)sound();});$('themeBtn').addEventListener('click',()=>{state.dark=!state.dark;localStorage.setItem(DARK,state.dark?'1':'0');applyTheme();});
-  window.addEventListener('resize',()=>drawPath(null,state.completed));window.addEventListener('orientationchange',()=>setTimeout(()=>drawPath(null,state.completed),120));if('ResizeObserver'in window){const boardObserver=new ResizeObserver(()=>drawPath(null,state.completed));boardObserver.observe(boardEl);}window.addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();});
+  window.addEventListener('resize',()=>drawPath(null,state.completed));window.addEventListener('orientationchange',()=>setTimeout(()=>drawPath(null,state.completed),120));if('ResizeObserver'in window){const boardObserver=new ResizeObserver(()=>drawPath(null,state.completed));boardObserver.observe(boardEl);}window.addEventListener('pagehide',pauseClock);window.addEventListener('pageshow',resumeClock);document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseClock();else resumeClock();});
   const savedLevel=Math.max(1,Number(localStorage.getItem('np_level')||1));state.unlocked=Math.min(100,savedLevel);let initial=1;try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Number.isInteger(saved.level)&&saved.level<=state.unlocked)initial=saved.level;}catch(_){}startLevel(initial,true);
 })();
 
