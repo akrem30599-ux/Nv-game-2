@@ -187,7 +187,7 @@ body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659
 #mapScreen .chapter-chip{flex:0 0 64px;height:52px;border-radius:17px;background:linear-gradient(180deg,#fff 0%,#e8ddff 100%);border:1px solid #d5c7f3;color:#45327e;font-size:19px;font-weight:800;box-shadow:0 3px 0 #d2c4ee,0 5px 10px #4e32851a;position:relative;scroll-snap-align:center}
 #mapScreen .chapter-chip.active{background:linear-gradient(145deg,#7357eb,#4d31c1);border-color:#5b3fd6;color:#fff;box-shadow:0 4px 0 #37218d,0 7px 14px #5736a544}
 #mapScreen .chapter-chip.locked{color:#45327e}
-#mapScreen .chapter-chip.locked:after{content:"🔒";position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:14px;text-shadow:0 1px 2px #fff}
+#mapScreen .chapter-chip.locked:after{content:none}
 #mapScreen .chapter-chip svg{display:none}
 #mapScreen .map-grid-wrap{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#aa91df transparent}
 #mapScreen .map-grid{gap:10px;padding:4px 3px 9px}
@@ -312,23 +312,23 @@ body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659
   function renderMap(){
     const start=mapChapter*10+1,end=Math.min(100,start+9),a=boardSizeForLevel(start),b=boardSizeForLevel(end);
     $('chapterTitle').textContent=chapterName(mapChapter);
-    $('chapterRange').textContent='المراحل '+start+'–'+end+'  ·  '+a+'×'+a+(a!==b?' ← '+b+'×'+b:'')+'  ·  تحدي الماس في الختام';
+    $('chapterRange').innerHTML='المراحل <bdi dir="ltr">'+start+'-'+end+'</bdi> · من <bdi dir="ltr">'+a+'×'+a+'</bdi> إلى <bdi dir="ltr">'+b+'×'+b+'</bdi> · تحدي الماس في الختام';
     const totalStars=starTotal(),chapterRequirement=requiredStarsForChapter(mapChapter);
-    $('chapterStars').textContent=mapChapter===0?('نجومك المجمّعة: '+totalStars+' · الفصل التالي يتطلب 10 نجوم'):('نجومك: '+totalStars+' / '+chapterRequirement+' · '+(start<=state.unlocked?'الفصل مفتوح':'المطلوب لفتح هذا الفصل'));
+    $('chapterStars').innerHTML=mapChapter===0?('نجومك في المجموعة: <bdi dir="ltr">'+totalStars+'</bdi> · الفصل التالي يتطلب <bdi dir="ltr">10</bdi> نجوم'):('نجومك: <bdi dir="ltr">'+totalStars+' / '+chapterRequirement+'</bdi> · '+(start<=state.unlocked?'الفصل مفتوح':'المطلوب لفتح هذا الفصل'));
     $('chapterCount').textContent=String(mapChapter+1).padStart(2,'0')+'/10';
-    $('chapterNav').innerHTML=Array.from({length:10},(_,i)=>{const locked=i*10+1>state.unlocked;return '<button class="chapter-chip'+(i===mapChapter?' active':'')+(locked?' locked':'')+'" data-chapter="'+i+'" aria-label="الفصل '+(i+1)+(locked?'، يتطلب '+requiredStarsForChapter(i)+' نجمة':'')+'">'+(i+1)+(locked?' 🔒':'')+'</button>';}).join('');
+    $('chapterNav').innerHTML=Array.from({length:10},(_,i)=>{const locked=i*10+1>state.unlocked;return '<button class="chapter-chip'+(i===mapChapter?' active':'')+(locked?' locked':'')+'" data-chapter="'+i+'" aria-label="الفصل '+(i+1)+(locked?'، يتطلب '+requiredStarsForChapter(i)+' نجمة':'')+'"><bdi dir="ltr">'+(i+1)+'</bdi>'+(locked?' 🔒':'')+'</button>';}).join('');
     $('mapGrid').innerHTML='';
     for(let level=start;level<=end;level++){
       const locked=level>state.unlocked,complete=level<state.unlocked||!!earnedStars[level]||(level===state.level&&state.completed),current=level===state.level;
       const tile=document.createElement('button');tile.className='level-tile'+(locked?' locked':complete?' completed':'')+(current?' current':'');tile.dataset.level=level;
       let stars=Number(earnedStars[level]||0);
-      tile.innerHTML=locked?'<strong>'+level+'</strong><span class="tile-lock">'+icon('lock')+'</span>':'<strong>'+level+'</strong>'+(stars?'<span class="tile-stars">'+Array.from({length:3},(_,i)=>i<stars?'<svg class="earned" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="empty" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.2l-5.63 2.96 1.08-6.28L2.9 9.4l6.3-.9L12 2.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>').join('')+'</span>':'<small class="tile-state">'+(current?'العب الآن':'متاحة')+'</small>');
+      tile.innerHTML=locked?'<strong><bdi dir="ltr">'+level+'</bdi></strong><span class="tile-lock">'+icon('lock')+'</span>' :'<strong><bdi dir="ltr">'+level+'</bdi></strong>'+(stars?'<span class="tile-stars">'+Array.from({length:3},(_,i)=>i<stars?'<svg class="earned" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="empty" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.2l-5.63 2.96 1.08-6.28L2.9 9.4l6.3-.9L12 2.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>').join('')+'</span>':'<small class="tile-state">'+(current?'العب الآن':'متاحة')+'</small>');
       tile.addEventListener('click',()=>{if(locked){if(isChapterStart(level)&&starTotal()<requiredStarsForLevel(level))toast('تحتاج '+requiredStarsForLevel(level)+' نجمة لفتح الفصل · لديك '+starTotal());else toast('أكمل المرحلة السابقة لفتح هذه المرحلة');return;}startLevel(level,true,true);});
       $('mapGrid').append(tile);
     }
     $('chapterNav').querySelectorAll('[data-chapter]').forEach(btn=>btn.addEventListener('click',()=>{const index=Number(btn.dataset.chapter),chapterStart=index*10+1;if(chapterStart>state.unlocked){toast('تحتاج '+requiredStarsForChapter(index)+' نجمة لفتح هذا الفصل · لديك '+starTotal());return;}mapChapter=index;renderMap();}));
     requestAnimationFrame(()=>{const active=$('chapterNav').querySelector('.chapter-chip.active');if(active)active.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});});
-    $('mapPlayBtn').textContent='العب المرحلة '+state.level;
+    $('mapPlayBtn').innerHTML='العب المرحلة <bdi dir="ltr">'+state.level+'</bdi>';
   }
   function openMap(){pauseClock();mapChapter=Math.floor((state.level-1)/10);renderMap();showScreen('map');}
   function renderWinStars(count){$('winStarsVisual').innerHTML=Array.from({length:3},(_,i)=>'<span class="win-star'+(i<count?' earned':'')+'">'+icon('star')+'</span>').join('');}
