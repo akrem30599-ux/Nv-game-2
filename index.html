@@ -357,6 +357,11 @@ html,body{min-height:100%;background:linear-gradient(180deg,#efe6ff 0%,#e4d4ff 1
 }
 @media(prefers-reduced-motion:reduce){#mapScreen .chapter-nav{scroll-behavior:auto;scroll-snap-type:x proximity}}
 
+
+/* Ensure legacy absolute-position rules cannot override the new card bottom row */
+#mapScreen .chapter-card .chapter-count{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:auto;flex:0 0 auto}
+#mapScreen .chapter-card .chapter-progress{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:auto;flex:1 1 auto;width:auto;margin:0;max-height:64px}
+
 </style>
 </head>
 <body>
