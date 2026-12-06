@@ -362,6 +362,40 @@ html,body{min-height:100%;background:linear-gradient(180deg,#efe6ff 0%,#e4d4ff 1
 #mapScreen .chapter-card .chapter-count{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:auto;flex:0 0 auto}
 #mapScreen .chapter-card .chapter-progress{position:static!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:auto;flex:1 1 auto;width:auto;margin:0;max-height:64px}
 
+
+/* Final phone fixes: chapter card, consistent next level, and clean map controls */
+#mapScreen .chapter-card{min-height:0;height:auto;padding:12px 14px;gap:12px;grid-template-rows:auto auto;box-shadow:none}
+#mapScreen .chapter-top{align-items:center;gap:8px}
+#mapScreen .chapter-art-box{max-height:116px}
+#mapScreen .chapter-art-box .chapter-art{max-height:116px}
+#mapScreen .chapter-copy{padding-top:16px;align-self:center;justify-content:center;gap:5px;z-index:2}
+#mapScreen .chapter-copy h2{display:block;position:relative;z-index:2;width:100%;margin:0 0 2px;line-height:1.3;white-space:normal}
+#mapScreen .chapter-card:after{z-index:0;pointer-events:none;top:auto;left:42%;right:8px;bottom:18px;opacity:.32}
+#mapScreen .chapter-divider,#mapScreen .chapter-copy p{position:relative;z-index:2}
+#mapScreen .chapter-copy p{display:flex;flex-direction:column;gap:1px;line-height:1.3;overflow-wrap:normal}
+#mapScreen .chapter-range-line{display:block;white-space:nowrap}
+#mapScreen .chapter-bottom{margin-top:0;gap:12px}
+#mapScreen .chapter-progress{gap:3px}
+#mapScreen .chapter-stars-total{font-size:13px;line-height:1.15}
+#mapScreen .chapter-stars-next{font-size:10px;line-height:1.15}
+#mapScreen .chapter-nav{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;padding-inline:16px!important;scroll-padding-inline:16px;mask-image:none!important;-webkit-mask-image:none!important;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+#mapScreen .chapter-chip{scroll-snap-align:center}
+#mapScreen .map-play-wrap{background:transparent!important;background-image:linear-gradient(180deg,transparent,transparent)!important;box-shadow:none!important;border:0!important;border-radius:0!important;outline:0!important;padding:0!important}
+#mapScreen .map-play-wrap:before,#mapScreen .map-play-wrap:after{content:none!important;display:none!important}
+@media(max-width:390px){
+ #mapScreen .chapter-card{padding:10px 11px;gap:12px}
+ #mapScreen .chapter-top{gap:6px}
+ #mapScreen .chapter-art-box,#mapScreen .chapter-art-box .chapter-art{max-height:108px}
+ #mapScreen .chapter-copy{padding-top:16px;gap:4px}
+ #mapScreen .chapter-copy h2{font-size:21px;line-height:1.3}
+ #mapScreen .chapter-copy p{font-size:10px;line-height:1.3}
+ #mapScreen .chapter-stars-total{font-size:12px}
+ #mapScreen .chapter-stars-next{font-size:9px}
+}
+@media(max-height:700px){
+ #mapScreen .chapter-art-box,#mapScreen .chapter-art-box .chapter-art{max-height:100px}
+}
+
 </style>
 </head>
 <body>
@@ -463,10 +497,12 @@ html,body{min-height:100%;background:linear-gradient(180deg,#efe6ff 0%,#e4d4ff 1
   function chapterName(i){return ['البداية','خطوات جديدة','تركيز أكبر','تحدي المسارات','شبكات 8×8','دقة أعلى','شبكات متقدمة','شبكات 10×10','خبير المسارات','قمة التحدي'][i]||'الفصل';}
   function renderMap(){
     const start=mapChapter*10+1,end=Math.min(100,start+9),a=boardSizeForLevel(start),b=boardSizeForLevel(end);
+    const nextUnfinishedLevel=Math.min(100,Math.max(1,Number(state.unlocked)||1));
     $('chapterTitle').textContent=chapterName(mapChapter);
-    $('chapterRange').innerHTML='المراحل <bdi dir="ltr">'+start+'-'+end+'</bdi> · من <bdi dir="ltr">'+a+'×'+a+'</bdi> إلى <bdi dir="ltr">'+b+'×'+b+'</bdi> · تحدي الماس في الختام';
-    const totalStars=starTotal(),nextRequirement=requiredStarsForChapter(Math.min(9,mapChapter+1));
-    $('chapterStars').innerHTML='<span class="chapter-stars-total"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v3a5 5 0 0 1-4 4.9A5 5 0 0 1 13 16v2h4v3H7v-3h4v-2a5 5 0 0 1-3-2.1A5 5 0 0 1 4 9V6h3V3Zm0 5H6v1a2 2 0 0 0 1.5 1.94A8 8 0 0 1 7 8Zm10 0a8 8 0 0 1-.5 2.94A2 2 0 0 0 18 9V8h-1Z" fill="currentColor"/></svg><span>نجومك: <bdi dir="ltr">'+totalStars+'</bdi></span></span><span class="chapter-stars-next">الفصل التالي يتطلب <bdi dir="ltr">'+nextRequirement+'</bdi> نجوم</span>';
+    $('chapterRange').innerHTML='<span class="chapter-range-line">المراحل <bdi dir="ltr">'+start+'-'+end+'</bdi></span><span class="chapter-range-line">من <bdi dir="ltr">'+a+'×'+a+'</bdi> إلى <bdi dir="ltr">'+b+'×'+b+'</bdi> · تحدي الماس في الختام</span>';
+    const totalStars=starTotal(),nextRequirement=mapChapter<9?requiredStarsForChapter(mapChapter+1):totalStars,starsRemaining=Math.max(0,nextRequirement-totalStars);
+    const remainingLabel=starsRemaining===0?'تم فتح الفصل التالي':starsRemaining===1?'نجمة واحدة':starsRemaining===2?'نجمتان':starsRemaining<=10?starsRemaining+' نجوم':starsRemaining+' نجمة';
+    $('chapterStars').innerHTML='<span class="chapter-stars-total"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h3v3a5 5 0 0 1-4 4.9A5 5 0 0 1 13 16v2h4v3H7v-3h4v-2a5 5 0 0 1-3-2.1A5 5 0 0 1 4 9V6h3V3Zm0 5H6v1a2 2 0 0 0 1.5 1.94A8 8 0 0 1 7 8Zm10 0a8 8 0 0 1-.5 2.94A2 2 0 0 0 18 9V8h-1Z" fill="currentColor"/></svg><span>نجومك: <bdi dir="ltr">'+totalStars+' / '+nextRequirement+'</bdi></span></span><span class="chapter-stars-next">'+(mapChapter===9?'الفصل الأخير':remainingLabel+' فقط للفصل التالي')+'</span>';
     $('chapterCount').innerHTML='<bdi dir="ltr">'+(mapChapter+1)+'/10</bdi>';
     $('chapterNav').innerHTML=Array.from({length:10},(_,i)=>{
       const locked=i*10+1>state.unlocked;
@@ -477,7 +513,7 @@ html,body{min-height:100%;background:linear-gradient(180deg,#efe6ff 0%,#e4d4ff 1
       const locked=level>state.unlocked;
       const stars=Math.max(0,Math.min(3,Number(earnedStars[level]||0)));
       const complete=!locked&&(stars>0||(level===state.level&&state.completed));
-      const playable=!locked&&!complete&&level===state.unlocked;
+      const playable=!locked&&!complete&&level===nextUnfinishedLevel;
       const tile=document.createElement('button');
       tile.className='level-tile'+(locked?' locked':complete?' completed':playable?' current':'');
       tile.dataset.level=level;
@@ -510,7 +546,8 @@ html,body{min-height:100%;background:linear-gradient(180deg,#efe6ff 0%,#e4d4ff 1
       const map=$('mapScreen'),wrap=map.querySelector('.map-grid-wrap'),grid=$('mapGrid');
       map.classList.toggle('map-grid-short',grid.scrollHeight<=wrap.clientHeight+1);
     });
-    $('mapPlayBtn').innerHTML='العب المرحلة <bdi dir="ltr">'+state.level+'</bdi>';
+    $('mapPlayBtn').innerHTML='العب المرحلة <bdi dir="ltr">'+nextUnfinishedLevel+'</bdi>';
+    $('mapPlayBtn').dataset.level=String(nextUnfinishedLevel);
   }
   function openMap(){pauseClock();mapChapter=Math.floor((state.level-1)/10);renderMap();showScreen('map');}
   function renderWinStars(count){$('winStarsVisual').innerHTML=Array.from({length:3},(_,i)=>'<span class="win-star'+(i<count?' earned':'')+'">'+icon('star')+'</span>').join('');}
@@ -571,7 +608,7 @@ html,body{min-height:100%;background:linear-gradient(180deg,#efe6ff 0%,#e4d4ff 1
   $('hapticToggle').addEventListener('click',()=>{state.haptic=!state.haptic;localStorage.setItem('np_haptic',state.haptic?'1':'0');applyTheme();});
   $('ambientToggle').addEventListener('click',()=>{state.ambient=!state.ambient;localStorage.setItem('np_ambient',state.ambient?'1':'0');applyTheme();});
   document.querySelectorAll('[data-palette]').forEach(b=>b.addEventListener('click',()=>{const cost=({default:0,ocean:5,forest:12,sunset:20})[b.dataset.palette]||0;if(starTotal()<cost){toast('اجمع '+cost+' نجوم لفتح هذا اللون');return;}state.palette=b.dataset.palette;localStorage.setItem('np_palette',state.palette);applyTheme();}));
-  document.querySelectorAll('[data-surface]').forEach(b=>b.addEventListener('click',()=>{const cost=({default:0,mist:8,forest:16,dawn:24})[b.dataset.surface]||0;if(starTotal()<cost){toast('اجمع '+cost+' نجوم لفتح هذه الخلفية');return;}state.surface=b.dataset.surface;localStorage.setItem('np_surface',state.surface);applyTheme();}));$('homeMapBtn').addEventListener('click',openMap);$('mapBackBtn').addEventListener('click',()=>showScreen('home'));$('gameBackBtn').addEventListener('click',openMap);$('mapPlayBtn').addEventListener('click',()=>startLevel(state.level,true,true));$('nextBtn').addEventListener('click',()=>{if(state.level<state.unlocked)startLevel(state.level+1,false);else toast('أكمل هذه المرحلة لفتح التالية');});$('prevBtn').addEventListener('click',()=>{if(state.level>1)startLevel(state.level-1,true);});
+  document.querySelectorAll('[data-surface]').forEach(b=>b.addEventListener('click',()=>{const cost=({default:0,mist:8,forest:16,dawn:24})[b.dataset.surface]||0;if(starTotal()<cost){toast('اجمع '+cost+' نجوم لفتح هذه الخلفية');return;}state.surface=b.dataset.surface;localStorage.setItem('np_surface',state.surface);applyTheme();}));$('homeMapBtn').addEventListener('click',openMap);$('mapBackBtn').addEventListener('click',()=>showScreen('home'));$('gameBackBtn').addEventListener('click',openMap);$('mapPlayBtn').addEventListener('click',()=>startLevel(Number($('mapPlayBtn').dataset.level)||state.unlocked,true,true));$('nextBtn').addEventListener('click',()=>{if(state.level<state.unlocked)startLevel(state.level+1,false);else toast('أكمل هذه المرحلة لفتح التالية');});$('prevBtn').addEventListener('click',()=>{if(state.level>1)startLevel(state.level-1,true);});
   $('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;localStorage.setItem(SOUND,state.sound?'1':'0');$('soundBtn').innerHTML=icon(state.sound?'volume':'muted');toast(state.sound?'الصوت مفعّل':'الصوت مكتوم');if(state.sound){sound();ambientStart();}else ambientStop();});$('themeBtn').addEventListener('click',()=>{state.dark=!state.dark;localStorage.setItem(DARK,state.dark?'1':'0');applyTheme();});
   window.addEventListener('resize',()=>drawPath(null,state.completed));window.addEventListener('orientationchange',()=>setTimeout(()=>drawPath(null,state.completed),120));if('ResizeObserver'in window){const boardObserver=new ResizeObserver(()=>drawPath(null,state.completed));boardObserver.observe(boardEl);}window.addEventListener('pagehide',pauseClock);window.addEventListener('pageshow',resumeClock);document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseClock();else resumeClock();});
   applyTheme();const savedLevel=Math.max(1,Number(localStorage.getItem('np_level')||1));state.unlocked=Math.min(100,savedLevel);let initial=1;try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Number.isInteger(saved.level)&&saved.level<=state.unlocked)initial=saved.level;}catch(_){}startLevel(initial,true,false);
