@@ -397,6 +397,53 @@ html,body{min-height:100%;background:linear-gradient(180deg,#efe6ff 0%,#e4d4ff 1
  #mapScreen .chapter-art-box,#mapScreen .chapter-art-box .chapter-art{max-height:100px}
 }
 
+
+/* Final map polish: transparent controls, corner sparkles, and replay affordance */
+#mapScreen .chapter-nav{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ padding-inline:16px!important;scroll-padding-inline:16px;
+ overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+ -webkit-mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);
+ mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);
+}
+#mapScreen .chapter-chip{scroll-snap-align:center}
+#mapScreen .chapter-card{overflow:visible}
+#mapScreen .chapter-card:after{
+ content:"✦";position:absolute;top:9px;left:10px;right:auto;bottom:auto;
+ z-index:0;pointer-events:none;opacity:.42;font-size:13px;letter-spacing:0;
+}
+#mapScreen .chapter-card:before{
+ content:"✧";position:absolute;top:auto;left:10px;right:auto;bottom:9px;
+ z-index:0;pointer-events:none;opacity:.38;font-size:12px;
+}
+#mapScreen .chapter-top,#mapScreen .chapter-bottom{position:relative;z-index:1}
+#mapScreen .chapter-progress{overflow:visible}
+#mapScreen .chapter-count{overflow:visible}
+#mapScreen .map-play-wrap{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ box-shadow:none!important;border:0!important;border-radius:0!important;outline:0!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;
+}
+#mapScreen .map-play-wrap:before,#mapScreen .map-play-wrap:after{content:none!important;display:none!important}
+#mapScreen:after{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:24px;z-index:0;
+ pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg));
+}
+#mapScreen .map-play-wrap{z-index:2}
+#mapScreen .tile-replay-icon{
+ position:absolute;top:6px;left:6px;width:13px;height:13px;display:block;
+ color:#7663c9;opacity:.9;z-index:3;pointer-events:none;
+}
+#mapScreen .level-tile.completed{overflow:hidden}
+#mapScreen.map-grid-short .map-play-wrap{margin-top:18px}
+@media(max-width:390px){
+ #mapScreen .chapter-nav{padding-inline:16px!important;scroll-padding-inline:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ #mapScreen .chapter-nav{scroll-behavior:auto;scroll-snap-type:x proximity}
+}
+
 </style>
 </head>
 <body>
@@ -523,8 +570,8 @@ html,body{min-height:100%;background:linear-gradient(180deg,#efe6ff 0%,#e4d4ff 1
         tile.innerHTML='<strong><bdi dir="ltr">'+level+'</bdi></strong><span class="tile-lock">'+icon('lock')+'</span>';
       }else{
         const starsMarkup='<span class="tile-stars" aria-label="'+stars+' من 3 نجوم">'+Array.from({length:3},(_,i)=>i<stars?'<svg class="earned" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>':'<svg class="empty" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.45 1.08 6.28L12 17.2l-5.63 2.96 1.08-6.28L2.9 9.4l6.3-.9L12 2.8Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg>').join('')+'</span>';
-        tile.innerHTML='<strong><bdi dir="ltr">'+level+'</bdi></strong>'+(playable?'<small class="tile-state">اللعب الآن</small>':'')+starsMarkup;
-        tile.setAttribute('aria-label','المرحلة '+level+(playable?'، اللعب الآن':'، مكتملة'));
+        tile.innerHTML='<strong><bdi dir="ltr">'+level+'</bdi></strong>'+(playable?'<small class="tile-state">اللعب الآن</small>':'')+starsMarkup+(complete&&stars<3?'<svg class="tile-replay-icon" viewBox="0 0 24 24" role="img" aria-label="إعادة اللعب لتحسين النجوم" focusable="false"><path d="M20 7v5h-5M4.8 9A8 8 0 0 1 19 7l1 1M4 17v-5h5m-5 0a8 8 0 0 0 14.2 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'');
+        tile.setAttribute('aria-label','المرحلة '+level+(playable?'، اللعب الآن':complete?(stars<3?'، مكتملة، إعادة اللعب لتحسين النجوم':'، مكتملة'):'، متاحة'));
       }
       tile.addEventListener('click',()=>{
         if(locked){
