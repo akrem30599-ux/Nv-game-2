@@ -210,6 +210,40 @@ body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659
 @media(max-height:700px){#mapScreen{gap:5px}#mapScreen .screen-header{height:48px;flex-basis:48px}#mapScreen .screen-header h1{font-size:25px}#mapScreen .chapter-card{height:158px;min-height:158px;padding-bottom:48px}#mapScreen .chapter-nav{height:48px;flex-basis:48px}#mapScreen .chapter-chip{height:46px}#mapScreen .level-tile{height:60px;min-height:58px}#mapScreen .map-play{height:58px}}
 @media(prefers-reduced-motion:reduce){#mapScreen .chapter-card:after{animation:none}#mapScreen .level-tile,#mapScreen .map-play{transition:none}}
 
+
+/* Fixes from real-device review: keep artwork and Arabic copy in separate lanes */
+#mapScreen .chapter-card{height:clamp(174px,23vh,194px);min-height:174px;padding:0;display:block;position:relative;overflow:hidden}
+#mapScreen .chapter-card .chapter-art{position:absolute;left:7px;top:9px;bottom:9px;width:46%;height:calc(100% - 18px);object-fit:contain;object-position:center;z-index:1}
+#mapScreen .chapter-card .chapter-copy{position:absolute;left:51%;right:14px;top:15px;bottom:51px;width:auto;height:auto;margin:0;padding:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:5px;text-align:right;z-index:2;min-width:0}
+#mapScreen .chapter-card .chapter-copy h2{width:100%;margin:0;text-align:right;font-size:clamp(23px,5.8vw,29px);line-height:1.15;white-space:nowrap}
+#mapScreen .chapter-card .chapter-divider{width:100%;max-width:none;justify-content:flex-end;margin:2px 0}
+#mapScreen .chapter-card .chapter-copy p{width:100%;margin:0;text-align:right;font-size:clamp(10px,2.8vw,13px);line-height:1.45;overflow-wrap:anywhere}
+#mapScreen .chapter-card .chapter-progress{position:absolute;left:94px;right:12px;bottom:9px;width:auto;min-height:30px;height:auto;margin:0;padding:4px 8px;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:5px;white-space:normal;text-align:center;font-size:clamp(10px,2.6vw,12px);line-height:1.2;z-index:3}
+#mapScreen .chapter-card .chapter-count{left:12px;bottom:9px;width:72px;height:30px;min-width:72px;z-index:4}
+#mapScreen .chapter-card:after{left:45%;top:8px;z-index:0;pointer-events:none}
+#mapScreen .chapter-nav{direction:rtl;display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:8px;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#mapScreen .chapter-nav::-webkit-scrollbar{display:none}
+#mapScreen .chapter-chip{flex:0 0 58px;width:58px;height:52px;min-width:58px;font-size:18px}
+#mapScreen .chapter-chip.locked{display:flex;align-items:center;justify-content:center;gap:3px}
+#mapScreen .chapter-chip.locked:after{content:none}
+#mapScreen .map-grid-wrap{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;justify-content:center;align-items:flex-start}
+#mapScreen .map-grid{width:100%;max-width:560px;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start}
+#mapScreen .map-play{width:100%;height:64px;min-height:64px;flex:0 0 64px}
+@media(max-width:390px){
+ #mapScreen .chapter-card{height:170px;min-height:170px}
+ #mapScreen .chapter-card .chapter-art{left:3px;width:45%}
+ #mapScreen .chapter-card .chapter-copy{left:49%;right:11px;top:13px;bottom:50px;gap:4px}
+ #mapScreen .chapter-card .chapter-copy p{font-size:10px;line-height:1.4}
+ #mapScreen .chapter-card .chapter-progress{left:87px;right:8px;font-size:9px;padding:4px 5px}
+ #mapScreen .chapter-card .chapter-count{left:9px;width:68px;min-width:68px}
+ #mapScreen .chapter-chip{flex-basis:54px;width:54px;min-width:54px;height:49px}
+}
+@media(max-height:700px){
+ #mapScreen .chapter-card{height:158px;min-height:158px}
+ #mapScreen .chapter-card .chapter-copy{top:10px;bottom:47px}
+ #mapScreen .chapter-card .chapter-progress{bottom:7px}
+}
+
 </style>
 </head>
 <body>
@@ -314,7 +348,7 @@ body.dark .collection-item{background:#282641;color:#f1efff;border-color:#3a3659
     $('chapterTitle').textContent=chapterName(mapChapter);
     $('chapterRange').innerHTML='المراحل <bdi dir="ltr">'+start+'-'+end+'</bdi> · من <bdi dir="ltr">'+a+'×'+a+'</bdi> إلى <bdi dir="ltr">'+b+'×'+b+'</bdi> · تحدي الماس في الختام';
     const totalStars=starTotal(),chapterRequirement=requiredStarsForChapter(mapChapter);
-    $('chapterStars').innerHTML=mapChapter===0?('نجومك في المجموعة: <bdi dir="ltr">'+totalStars+'</bdi> · الفصل التالي يتطلب <bdi dir="ltr">10</bdi> نجوم'):('نجومك: <bdi dir="ltr">'+totalStars+' / '+chapterRequirement+'</bdi> · '+(start<=state.unlocked?'الفصل مفتوح':'المطلوب لفتح هذا الفصل'));
+    $('chapterStars').innerHTML='نجومك: <bdi dir="ltr">'+totalStars+'</bdi> · التالي يحتاج <bdi dir="ltr">10</bdi> نجوم';
     $('chapterCount').textContent=String(mapChapter+1).padStart(2,'0')+'/10';
     $('chapterNav').innerHTML=Array.from({length:10},(_,i)=>{const locked=i*10+1>state.unlocked;return '<button class="chapter-chip'+(i===mapChapter?' active':'')+(locked?' locked':'')+'" data-chapter="'+i+'" aria-label="الفصل '+(i+1)+(locked?'، يتطلب '+requiredStarsForChapter(i)+' نجمة':'')+'"><bdi dir="ltr">'+(i+1)+'</bdi>'+(locked?' 🔒':'')+'</button>';}).join('');
     $('mapGrid').innerHTML='';
