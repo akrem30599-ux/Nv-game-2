@@ -849,7 +849,37 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
   document.querySelectorAll('[data-surface]').forEach(b=>b.addEventListener('click',()=>{const cost=({default:0,mist:8,forest:16,dawn:24})[b.dataset.surface]||0;if(starTotal()<cost){toast('اجمع '+cost+' نجوم لفتح هذه الخلفية');return;}state.surface=b.dataset.surface;localStorage.setItem('np_surface',state.surface);applyTheme();}));$('homeMapBtn').addEventListener('click',openMap);$('mapBackBtn').addEventListener('click',()=>showScreen('home'));$('gameBackBtn').addEventListener('click',openMap);$('mapPlayBtn').addEventListener('click',()=>startLevel(Number($('mapPlayBtn').dataset.level)||state.unlocked,true,true));$('nextBtn').addEventListener('click',()=>{if(state.level<state.unlocked)startLevel(state.level+1,false);else toast('أكمل هذه المرحلة لفتح التالية');});$('prevBtn').addEventListener('click',()=>{if(state.level>1)startLevel(state.level-1,true);});
   $('soundBtn').addEventListener('click',()=>{state.sound=!state.sound;localStorage.setItem(SOUND,state.sound?'1':'0');$('soundBtn').innerHTML=icon(state.sound?'volume':'muted');toast(state.sound?'الصوت مفعّل':'الصوت مكتوم');if(state.sound){sound();ambientStart();}else ambientStop();});$('themeBtn').addEventListener('click',()=>{state.dark=!state.dark;localStorage.setItem(DARK,state.dark?'1':'0');applyTheme();});
   window.addEventListener('resize',()=>drawPath(null,state.completed));window.addEventListener('orientationchange',()=>setTimeout(()=>drawPath(null,state.completed),120));if('ResizeObserver'in window){const boardObserver=new ResizeObserver(()=>drawPath(null,state.completed));boardObserver.observe(boardEl);}window.addEventListener('pagehide',pauseClock);window.addEventListener('pageshow',resumeClock);document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseClock();else resumeClock();});
-  applyTheme();const savedLevel=Math.max(1,Number(localStorage.getItem('np_level')||1));state.unlocked=Math.min(100,savedLevel);let initial=1;try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Number.isInteger(saved.level)&&saved.level<=state.unlocked)initial=saved.level;}catch(_){}startLevel(initial,true,false);
+  function simulateDragPath(solution,n){
+    if(!Array.isArray(solution)||!solution.length)return [];
+    const result=[solution[0]];
+    let current=solution[0];
+    for(let i=1;i<solution.length;i++){
+      const target=solution[i];let guard=0;
+      while(current!==target&&guard++<n*2){
+        const row=Math.floor(current/n),col=current%n,tr=Math.floor(target/n),tc=target%n,dr=tr-row,dc=tc-col;
+        if(!dr&&!dc)break;
+        const next=Math.abs(dc)>Math.abs(dr)?current+Math.sign(dc):Math.abs(dr)>Math.abs(dc)?current+Math.sign(dr)*n:current+Math.sign(dc);
+        if(Math.abs(Math.floor(next/n)-Math.floor(current/n))+Math.abs(next%n-current%n)!==1)throw new Error('non-adjacent drag transition');
+        result.push(next);current=next;
+      }
+      if(current!==target)throw new Error('drag transition did not reach target');
+    }
+    return result;
+  }
+  async function runDragRegressionTests(){
+    const results=[];
+    for(const level of [1,5,20]){
+      const generated=await generateLevelAsync(level),solution=generated.solution,n=generated.n;
+      const simulated=simulateDragPath(solution,n);
+      const unique=new Set(simulated);
+      const valid=simulated.length===n*n&&unique.size===n*n&&simulated.every((cell,i)=>i===0||neighborsForTest(simulated[i-1],cell,n))&&simulated.every((cell,i)=>cell===solution[i]);
+      if(!valid)throw new Error('Drag path regression failed at level '+level);
+      results.push({level,size:n+'x'+n,cells:simulated.length,passed:true});
+    }
+    console.table(results);return results;
+  }
+  function neighborsForTest(a,b,n){return Math.abs(Math.floor(a/n)-Math.floor(b/n))+Math.abs(a%n-b%n)===1;}
+  applyTheme();const savedLevel=Math.max(1,Number(localStorage.getItem('np_level')||1));state.unlocked=Math.min(100,savedLevel);if(new URLSearchParams(location.search).get('np-test')==='drag'){runDragRegressionTests().catch(error=>console.error('NUMBER PATH drag regression:',error));}let initial=1;try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Number.isInteger(saved.level)&&saved.level<=state.unlocked)initial=saved.level;}catch(_){}startLevel(initial,true,false);
 })();
 
 </script>
