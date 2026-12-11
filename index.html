@@ -500,6 +500,38 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
 @media(max-height:700px){#mapScreen{gap:6px;padding-top:max(6px,env(safe-area-inset-top))}#mapScreen .screen-header{height:38px;min-height:38px;flex-basis:38px}#mapScreen .screen-header .back-button{width:38px;height:38px}#mapScreen .chapter-card{padding:7px 10px}#mapScreen .map-play{height:50px;min-height:50px}}
 @media(prefers-reduced-motion:reduce){#mapScreen .path-node .node-halo,#mapScreen .map-play{transition:none!important;animation:none!important}#mapScreen .chapter-nav{scroll-behavior:auto}}
 
+
+/* NUMBER PATH — Prism Maze board identity */
+#gameScreen{background:radial-gradient(ellipse at 50% 46%,#28235e 0%,#171638 58%,#101126 100%);color:#f7f4ff}
+#gameScreen .game-level{color:#fff}
+#gameScreen .game-level small{color:#b9b5e8}
+#gameScreen .timer-pill,#gameScreen .target-row{background:#25234d;border:1px solid #4c4780;color:#fff;box-shadow:0 8px 24px #09091f55}
+#gameScreen .timer-pill{color:#f8f5ff}
+#gameScreen .timer-pill svg{color:#63e0d2}
+#gameScreen .target-number{background:linear-gradient(145deg,#65e2d5,#32a9b5);color:#10233e;box-shadow:0 0 18px #51d8d477}
+#gameScreen .target-copy{color:#bdb9e6}
+#gameScreen .target-copy strong{color:#fff}
+#gameScreen .fill-count{color:#69e2d7}
+#gameScreen .fill-count small{color:#bdb9e6}
+#gameScreen .board{width:min(100%,calc(100dvh - 240px));max-width:430px;max-height:100%;padding:clamp(7px,2vw,12px);gap:clamp(3px,1.2vw,6px);border-radius:30px;background:radial-gradient(circle at 50% 45%,#34306f 0%,#201d50 70%,#19173e 100%);border:1px solid #5d5790;box-shadow:inset 0 0 35px #0c0c2c99,0 18px 45px #08091f88}
+#gameScreen .board.diamond-stage{transform:none}
+#gameScreen .board .cell{clip-path:polygon(25% 3%,75% 3%,98% 50%,75% 97%,25% 97%,2% 50%);border:0;border-radius:0;background:linear-gradient(145deg,#39366e,#282653);filter:drop-shadow(0 2px 3px #08091f88);transition:background .18s,filter .18s,transform .18s}
+#gameScreen .board .cell.path{background:linear-gradient(145deg,#3d5481,#2b376a)}
+#gameScreen .board .cell.visited{background:linear-gradient(145deg,#236f80,#244c72);filter:drop-shadow(0 0 7px #4edac477)}
+#gameScreen .board .cell.current{background:linear-gradient(145deg,#8bfff0,#35b9bd);outline:0;filter:drop-shadow(0 0 12px #66f5e7)}
+#gameScreen .board .cell.hint{outline:0;filter:drop-shadow(0 0 11px #ffcf62);animation:prism-hint .65s ease-in-out infinite alternate}
+#gameScreen .number-label{width:clamp(22px,74%,38px);height:clamp(22px,74%,38px);background:linear-gradient(145deg,#f9c86b,#ef8f58);color:#25204e;border:2px solid #ffe2a0;box-shadow:0 0 0 3px #f3b75b25,0 0 15px #f3b75b77;font-size:clamp(11px,3vw,17px)}
+#gameScreen .cell.current .number-label{background:#fff;color:#167f8a;border-color:#bafff4;box-shadow:0 0 0 4px #7ff7e766,0 0 20px #7ff7e7}
+#gameScreen #routeLine{filter:drop-shadow(0 0 5px #53e7df) drop-shadow(0 0 13px #39b8c8);stroke-width:clamp(8px,2.3vw,14px)}
+#gameScreen .progress-area span{color:#74e7dc}
+#gameScreen .progress-track{background:#34315f}
+#gameScreen .progress-track div{background:linear-gradient(90deg,#41b9c7,#78f2dc);box-shadow:0 0 12px #4de0d5}
+#gameScreen .controls button{background:#29264f;border:1px solid #514c82;color:#f7f4ff;box-shadow:0 5px 16px #08091f55}
+#gameScreen .controls button.hint-btn{background:linear-gradient(145deg,#ffd36d,#f4a94f);border-color:#ffe29a;color:#30204b}
+@keyframes prism-hint{from{transform:scale(.94);opacity:.78}to{transform:scale(1.05);opacity:1}}
+@media(max-height:700px){#gameScreen .board{width:min(100%,calc(100dvh - 205px))}}
+@media(prefers-reduced-motion:reduce){#gameScreen .board .cell,#gameScreen .number-label{transition:none}#gameScreen .cell.hint{animation:none}}
+
 </style>
 </head>
 <body>
