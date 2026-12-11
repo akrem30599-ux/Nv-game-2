@@ -4,71 +4,83 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#06133d"><title>فكّ التشابك | Neon Untangle</title>
 <style>
-:root{color-scheme:dark;--bg:#06133d;--cyan:#19d9ff;--green:#54ff57;--red:#ff4b66;--gold:#ffd75e;--ink:#f4f8ff;--muted:#a9badb}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#020716;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+:root{color-scheme:dark;--cyan:#19d9ff;--green:#54ff57;--ink:#f4f8ff;--muted:#a9badb}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020716;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
 body{min-height:100svh;display:flex;justify-content:center;background:radial-gradient(ellipse at 50% 38%,#102c78 0,#071744 42%,#020716 78%)}
-.app{width:min(100%,560px);min-height:100svh;padding: max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;font-size:21px;letter-spacing:.2px}.brand small{display:block;color:#9bb8e9;font-size:11px;font-weight:600;letter-spacing:2px;margin-top:2px}
-.pill{border:1px solid #31539a;background:#0c2050;border-radius:99px;padding:8px 13px;color:#dbeaff;font-size:13px}
-.stats{display:flex;gap:8px}.stats .pill{flex:1;text-align:center}.stats b{color:var(--gold);font-variant-numeric:tabular-nums}
-.intro{text-align:center;margin:4px 0 0}.intro h1{font-size:24px;margin:0 0 5px}.intro p{margin:0;color:var(--muted);font-size:13px}
-.board-wrap{position:relative;width:100%;aspect-ratio:1/1;max-height:min(64svh,520px);margin:auto;border-radius:26px;overflow:hidden;border:1px solid #234da0;background:radial-gradient(circle at 50% 45%,#103b99 0,#071b58 58%,#04113d 100%);box-shadow:0 0 45px #0753ce35,inset 0 0 50px #1649a855;touch-action:none}
-#board{width:100%;height:100%;display:block;touch-action:none;user-select:none}
-.edge{stroke-width:4.2;stroke-linecap:round;filter:drop-shadow(0 0 5px currentColor);opacity:.95;pointer-events:none}
-.node{cursor:grab;touch-action:none}.node:active{cursor:grabbing}.node circle,.node rect{stroke-width:3.5;fill:#051c53;filter:drop-shadow(0 0 8px currentColor)}.node circle{stroke:var(--cyan)}.node rect{stroke:var(--green)}.node text{fill:#fff;font-size:10px;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-.hud{display:flex;justify-content:space-between;align-items:center;color:#c3d5f5;font-size:12px}.status{font-weight:800;color:var(--green);min-height:20px;text-align:center}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.btn{border:1px solid #3158a8;background:linear-gradient(180deg,#153b88,#0b245b);color:#f4f8ff;border-radius:14px;padding:13px 8px;font:700 14px system-ui;min-height:48px;box-shadow:0 5px 15px #0003}.btn:active{transform:scale(.97)}.btn.primary{background:linear-gradient(180deg,#1bcaef,#0878b7);border-color:#50e7ff;color:#001a3a}.hint{font-size:12px;color:#9fb7df;text-align:center;line-height:1.6}
-.overlay{position:absolute;inset:0;background:#02091dcc;display:none;place-items:center;text-align:center;padding:24px;backdrop-filter:blur(5px)}.overlay.show{display:grid}.dialog{width:100%;max-width:310px;border:1px solid #3772c9;border-radius:22px;padding:24px;background:linear-gradient(160deg,#102d70,#07163c);box-shadow:0 0 40px #00baff35}.dialog h2{margin:0 0 8px;color:var(--green)}.dialog p{color:#c4d7f5;font-size:14px;line-height:1.7}
-@media(max-height:700px){.app{gap:9px}.intro h1{font-size:21px}.board-wrap{max-height:52svh}.btn{padding:10px 6px;min-height:44px}}
+.app{width:min(100%,560px);height:100svh;min-height:0;padding:max(8px,env(safe-area-inset-top)) 13px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:clamp(5px,1.2svh,11px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}.brand{font-weight:900;font-size:clamp(17px,4.8vw,21px)}.brand small{display:block;color:#9bb8e9;font-size:10px;font-weight:600;letter-spacing:2px;margin-top:1px}
+.pill{border:1px solid #31539a;background:#0c2050;border-radius:99px;padding:6px 10px;color:#dbeaff;font-size:12px;white-space:nowrap}
+.stats{display:flex;gap:6px;flex:none}.stats .pill{flex:1;text-align:center;padding:6px 4px}.stats b{color:#ffd75e;font-variant-numeric:tabular-nums}
+.intro{text-align:center;flex:none}.intro h1{font-size:clamp(19px,5.5vw,23px);margin:0 0 2px}.intro p{margin:0;color:var(--muted);font-size:12px}
+.board-wrap{position:relative;width:min(100%,calc(100svh - 290px));aspect-ratio:1/1;max-height:100%;flex:1 1 auto;min-height:0;align-self:center;border-radius:24px;overflow:hidden;border:1px solid #234da0;background:radial-gradient(circle at 50% 45%,#103b99 0,#071b58 58%,#04113d 100%);box-shadow:0 0 40px #0753ce35,inset 0 0 50px #1649a855;touch-action:none}
+#board{width:100%;height:100%;display:block;touch-action:none;user-select:none}.edge{stroke-width:4.2;stroke-linecap:round;filter:drop-shadow(0 0 5px currentColor);opacity:.96;pointer-events:none}
+.node{cursor:grab;touch-action:none}.node:active{cursor:grabbing}.node circle,.node rect{stroke-width:3.5;fill:#051c53;filter:drop-shadow(0 0 8px currentColor)}.node text{fill:#fff;font-size:10px;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.hud{display:flex;justify-content:space-between;align-items:center;color:#c3d5f5;font-size:11px;flex:none}.status{font-weight:800;color:#c7d8f6;min-height:18px;text-align:center;font-size:12px;flex:none}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;flex:none}.btn{border:1px solid #3158a8;background:linear-gradient(180deg,#153b88,#0b245b);color:#f4f8ff;border-radius:13px;padding:9px 5px;font:700 12px system-ui;min-height:40px;box-shadow:0 5px 15px #0003}.btn:active{transform:scale(.97)}.btn.primary{background:linear-gradient(180deg,#1bcaef,#0878b7);border-color:#50e7ff;color:#001a3a}.hint{font-size:10px;color:#9fb7df;text-align:center;line-height:1.35;flex:none}
+.overlay{position:absolute;inset:0;background:#02091dcc;display:none;place-items:center;text-align:center;padding:20px;backdrop-filter:blur(5px)}.overlay.show{display:grid}.dialog{width:100%;max-width:300px;border:1px solid #3772c9;border-radius:22px;padding:21px;background:linear-gradient(160deg,#102d70,#07163c);box-shadow:0 0 40px #00baff35}.dialog h2{margin:0 0 8px;color:var(--green)}.dialog p{color:#c4d7f5;font-size:13px;line-height:1.6}
+@media(max-height:700px){.app{gap:5px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}.brand{font-size:17px}.brand small{font-size:9px}.pill{padding:5px 8px;font-size:11px}.intro h1{font-size:18px}.intro p{font-size:11px}.board-wrap{width:min(100%,calc(100svh - 265px));border-radius:19px}.btn{min-height:36px;padding:7px 3px;font-size:11px}.hint{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style></head>
 <body><main class="app">
 <header><div class="brand">فكّ التشابك <small>NEON UNTANGLE</small></div><div class="pill">المستوى <b id="level">01</b></div></header>
-<div class="stats"><div class="pill">التقاطعات: <b id="crossings">0</b></div><div class="pill">أفضل نتيجة: <b id="best">—</b></div><div class="pill">الحركات: <b id="moves">0</b></div></div>
+<div class="stats"><div class="pill">التقاطعات: <b id="crossings">0</b></div><div class="pill">أفضل: <b id="best">—</b></div><div class="pill">الحركات: <b id="moves">0</b></div></div>
 <section class="intro"><h1>حرّر الخطوط من التشابك</h1><p>اسحب الدوائر والمربعات حتى تختفي كل التقاطعات</p></section>
-<div class="board-wrap"><svg id="board" viewBox="0 0 400 400" aria-label="لوحة اللغز"></svg><div class="overlay" id="win"><div class="dialog"><h2>رائع! ✨</h2><p>فككت جميع الخطوط بنجاح. هل أنت مستعد للتحدي التالي؟</p><button class="btn primary" id="next">المستوى التالي</button></div></div></div>
-<div class="hud"><span>اسحب أي نقطة إلى مكان جديد</span><span id="levelName">شبكة البداية</span></div>
+<div class="board-wrap"><svg id="board" viewBox="0 0 400 400" aria-label="لوحة اللغز"></svg><div class="overlay" id="win"><div class="dialog"><h2>رائع! ✨</h2><p>فككت جميع الخطوط بنجاح.</p><button class="btn primary" id="next">المستوى التالي</button></div></div></div>
+<div class="hud"><span>اسحب أي نقطة إلى مكان جديد</span><span id="levelName">لغز متجدد</span></div>
 <div class="status" id="status">ابدأ بتحريك النقاط المضيئة</div>
-<div class="actions"><button class="btn" id="restart">إعادة</button><button class="btn" id="hint">تلميح</button><button class="btn primary" id="new">لغز جديد</button></div>
-<div class="hint">كل خط يبقى متصلاً بنقطتيه. الحل الصحيح هو أن تصبح جميع الخطوط منفصلة دون أي تقاطع.</div>
+<div class="actions"><button class="btn" id="undo">تراجع</button><button class="btn" id="hint">تلميح</button><button class="btn" id="restart">إعادة</button><button class="btn primary" id="mute">الصوت: يعمل</button></div>
+<div class="hint">كل خط يبقى متصلاً. أزل جميع التقاطعات للفوز.</div>
 </main>
 <script>
-(()=>{
-'use strict';
-const svg=document.getElementById('board'),$=id=>document.getElementById(id);
-const colors=['#20dfff','#55ff57','#ff526d','#ffc84c'];let level=1,nodes=[],edges=[],drag=null,moves=0,best=Infinity,initial=[];
-const NS='http://www.w3.org/2000/svg';
+(()=>{'use strict';
+const svg=document.getElementById('board'),$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const colors=['#20dfff','#55ff57','#ff526d','#ffc84c'];let level=1,nodes=[],edges=[],drag=null,moves=0,best=Infinity,solved=[],initial=[],undoStack=[],muted=false,audio=null,hintBusy=false;
+try{const saved=Number(localStorage.getItem('neonUntangleLevel'));if(Number.isInteger(saved)&&saved>0)level=saved}catch(_){}
+function rngFor(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+let rand=Math.random;
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>e.setAttribute(k,v));parent.appendChild(e);return e}
-function point(x,y){return{x,y}}
-function makePuzzle(){
- const count=Math.min(8+Math.floor((level-1)*.8),18),cols=Math.ceil(Math.sqrt(count)),rows=Math.ceil(count/cols),gapX=300/(cols+1),gapY=300/(rows+1),target=[];
- for(let i=0;i<count;i++){const c=i%cols,r=Math.floor(i/cols);target.push(point(50+(c+1)*gapX,50+(r+1)*gapY))}
- // Planar grid graph: connected horizontal/vertical links, with occasional safe diagonals omitted.
- edges=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;if(i>=count)continue;if(c+1<cols&&i+1<count)edges.push([i,i+1]);if(r+1<rows&&i+cols<count)edges.push([i,i+cols])}
- // Keep a tree-like subset for a guaranteed non-crossing arrangement.
- edges=edges.filter((e)=>{const [a,b]=e;return b===a+1||b===a+cols});
- const order=Array.from({length:count},(_,i)=>i);for(let i=count-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
- nodes=target.map((p,i)=>({id:i,x:target[order[i]].x,y:target[order[i]].y,tx:p.x,ty:p.y,shape:i%2?'square':'circle'}));
- initial=nodes.map(n=>({x:n.x,y:n.y}));moves=0;render();
-}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function orient(a,b,c){return(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x)}
-function intersects(a,b,c,d){const eps=0.01;const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);return o1*o2 < -eps&&o3*o4 < -eps}
+function intersects(a,b,c,d){const e=1e-7,o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);return o1*o2 < -e&&o3*o4 < -e}
 function crossingCount(){let count=0;for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){const [a,b]=edges[i],[c,d]=edges[j];if(a===c||a===d||b===c||b===d)continue;if(intersects(nodes[a],nodes[b],nodes[c],nodes[d]))count++}return count}
-function render(){
- svg.innerHTML='';const glow=el('defs',{},svg),filter=el('filter',{id:'blur'},glow);el('feGaussianBlur',{stdDeviation:'4'},filter);
- edges.forEach(([a,b],i)=>{el('line',{x1:nodes[a].x,y1:nodes[a].y,x2:nodes[b].x,y2:nodes[b].y,class:'edge',stroke:colors[i%colors.length]},svg)});
- nodes.forEach((n,i)=>{const g=el('g',{class:'node','data-id':i},svg);if(n.shape==='circle')el('circle',{cx:n.x,cy:n.y,r:13,stroke:colors[0]},g);else el('rect',{x:n.x-13,y:n.y-13,width:26,height:26,rx:2,stroke:colors[1]},g);g.addEventListener('pointerdown',startDrag)});
- updateHud();
+function makePlanarGraph(points,rng,targetEdges){
+ const candidates=[];for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++)candidates.push({a:i,b:j,d:dist(points[i],points[j]),key:rng()});
+ candidates.sort((a,b)=>a.d-b.d||a.key-b.key);const graph=[];
+ for(const e of candidates){if(graph.length>=targetEdges)break;let ok=true;for(const [a,b] of graph){if(a===e.a||a===e.b||b===e.a||b===e.b)continue;if(intersects(points[e.a],points[e.b],points[a],points[b])){ok=false;break}}if(ok)graph.push([e.a,e.b])}
+ // Ensure every pin participates while preserving planarity (nearest visible connection).
+ for(let i=0;i<points.length;i++){if(graph.some(e=>e.includes(i)))continue;for(const e of candidates){if(e.a!==i&&e.b!==i)continue;let ok=true;for(const [a,b] of graph){if(a===i||b===i)continue;if(intersects(points[e.a],points[e.b],points[a],points[b])){ok=false;break}}if(ok){graph.push([e.a,e.b]);break}}}
+ return graph;
 }
-function updateHud(){const c=crossingCount();$('crossings').textContent=c;$('moves').textContent=moves;$('level').textContent=String(level).padStart(2,'0');$('best').textContent=best===Infinity?'—':best;$('status').textContent=c===0?'ممتاز! لا توجد تقاطعات 🎉':c+' تقاطع — واصل تحريك النقاط';$('status').style.color=c===0?'#55ff57':'#c7d8f6';if(c===0&&moves>0)$('win').classList.add('show')}
-function startDrag(e){if(e.button!==undefined&&e.button!==0)return;const id=Number(e.currentTarget.dataset.id);drag={id,pointer:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault()}
-svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*400/r.width,y=(e.clientY-r.top)*400/r.height,n=nodes[drag.id];n.x=Math.max(25,Math.min(375,x));n.y=Math.max(25,Math.min(375,y));drawPositions()});
-svg.addEventListener('pointerup',()=>{if(drag){drag=null;moves++;updateHud()}});
-svg.addEventListener('pointercancel',()=>drag=null);
-function drawPositions(){const lines=svg.querySelectorAll('line');edges.forEach(([a,b],i)=>{lines[i].setAttribute('x1',nodes[a].x);lines[i].setAttribute('y1',nodes[a].y);lines[i].setAttribute('x2',nodes[b].x);lines[i].setAttribute('y2',nodes[b].y)});svg.querySelectorAll('.node').forEach((g,i)=>{const n=nodes[i];if(n.shape==='circle'){g.firstChild.setAttribute('cx',n.x);g.firstChild.setAttribute('cy',n.y)}else{g.firstChild.setAttribute('x',n.x-13);g.firstChild.setAttribute('y',n.y-13)}});updateHud()}
-function reset(){nodes.forEach((n,i)=>{n.x=initial[i].x;n.y=initial[i].y});moves=0;$('win').classList.remove('show');render()}
-$('restart').onclick=reset;$('new').onclick=()=>{makePuzzle();$('win').classList.remove('show')};$('next').onclick=()=>{if(moves<best)best=moves;level++;$('win').classList.remove('show');makePuzzle()};
-$('hint').onclick=()=>{const n=nodes.find(n=>Math.hypot(n.x-n.tx,n.y-n.ty)>24);if(!n){$('status').textContent='حرّك نقطة أخرى لتقليل التقاطعات';return}n.x=n.tx;n.y=n.ty;moves++;drawPositions();$('status').textContent='تم تقريب نقطة من موضع يساعد على فك التشابك'};
-makePuzzle();
-})();
-</script></body></html>
+function generate(){
+ rand=rngFor((0x9e3779b9^Math.imul(level,0x85ebca6b))>>>0);
+ const count=Math.min(8+Math.floor((level-1)*.72),22),targetEdges=Math.min(count*2-3,Math.floor(count*(1.45+Math.min(level*.025,.35))));
+ for(let attempt=0;attempt<80;attempt++){
+  const pts=Array.from({length:count},()=>({x:45+rand()*310,y:45+rand()*310}));
+  const graph=makePlanarGraph(pts,rand,targetEdges);
+  if(graph.length<count-1)continue;
+  const shuffled=pts.map((_,i)=>i);for(let i=count-1;i>0;i--){const j=Math.floor(rand()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+  const start=pts.map((p,i)=>({x:pts[shuffled[i]].x,y:pts[shuffled[i]].y}));
+  nodes=pts.map((p,i)=>({id:i,x:start[i].x,y:start[i].y,tx:p.x,ty:p.y,shape:i%2?'square':'circle'}));edges=graph;solved=pts.map(p=>({x:p.x,y:p.y}));if(crossingCount()>=2)break;
+ }
+ if(crossingCount()<2){ // deterministic fallback: permute solved positions until tangled
+  for(let k=0;k<100;k++){const ids=nodes.map((_,i)=>i);for(let i=ids.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}nodes.forEach((n,i)=>{n.x=solved[ids[i]].x;n.y=solved[ids[i]].y});if(crossingCount()>=2)break}
+ }
+ initial=nodes.map(n=>({x:n.x,y:n.y}));moves=0;undoStack=[];hintBusy=false;$('win').classList.remove('show');render();
+}
+function sound(freq=520,duration=.07){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.045,audio.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration+.02)}catch(_){}}
+function snapshot(){return nodes.map(n=>({x:n.x,y:n.y}))}
+function saveUndo(){undoStack.push(snapshot());if(undoStack.length>500)undoStack.shift()}
+function render(){svg.innerHTML='';edges.forEach(([a,b],i)=>el('line',{x1:nodes[a].x,y1:nodes[a].y,x2:nodes[b].x,y2:nodes[b].y,class:'edge',stroke:colors[i%colors.length]},svg));nodes.forEach((n,i)=>{const g=el('g',{class:'node','data-id':i},svg);if(n.shape==='circle')el('circle',{cx:n.x,cy:n.y,r:13,stroke:colors[0]},g);else el('rect',{x:n.x-13,y:n.y-13,width:26,height:26,rx:2,stroke:colors[1]},g);g.addEventListener('pointerdown',startDrag)});updateHud()}
+function updateHud(){const c=crossingCount();$('crossings').textContent=c;$('moves').textContent=moves;$('level').textContent=String(level).padStart(2,'0');$('best').textContent=best===Infinity?'—':best;if(c===0&&moves>0){$('status').textContent='';$('win').classList.add('show');sound(780,.2)}else if(!$('win').classList.contains('show')){$('status').textContent=c+' تقاطع — واصل تحريك النقاط';$('status').style.color='#c7d8f6'}}
+function startDrag(e){if(hintBusy||drag)return;if(e.button!==undefined&&e.button!==0)return;const id=Number(e.currentTarget.dataset.id);saveUndo();drag={id,pointer:e.pointerId,lastX:nodes[id].x,lastY:nodes[id].y};try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();sound(430,.04)}
+svg.addEventListener('pointermove',e=>{if(!drag)return;const r=svg.getBoundingClientRect(),n=nodes[drag.id];n.x=Math.max(20,Math.min(380,(e.clientX-r.left)*400/r.width));n.y=Math.max(20,Math.min(380,(e.clientY-r.top)*400/r.height));drawPositions()});
+function endDrag(){if(!drag)return;const changed=dist(nodes[drag.id],{x:drag.lastX,y:drag.lastY})>1;drag=null;if(changed){moves++;sound(620,.06);updateHud() }else undoStack.pop()}
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+function drawPositions(){const lines=svg.querySelectorAll('line');edges.forEach(([a,b],i)=>{lines[i].setAttribute('x1',nodes[a].x);lines[i].setAttribute('y1',nodes[a].y);lines[i].setAttribute('x2',nodes[b].x);lines[i].setAttribute('y2',nodes[b].y)});svg.querySelectorAll('.node').forEach((g,i)=>{const n=nodes[i],shape=g.firstChild;if(n.shape==='circle'){shape.setAttribute('cx',n.x);shape.setAttribute('cy',n.y)}else{shape.setAttribute('x',n.x-13);shape.setAttribute('y',n.y-13)}});updateHud()}
+function animateNode(i,duration=480){return new Promise(resolve=>{const n=nodes[i],from={x:n.x,y:n.y},to=solved[i],start=performance.now();function frame(now){const t=Math.min(1,(now-start)/duration),e=1-Math.pow(1-t,3);n.x=from.x+(to.x-from.x)*e;n.y=from.y+(to.y-from.y)*e;drawPositions();if(t<1)requestAnimationFrame(frame);else resolve()}requestAnimationFrame(frame)})}
+async function doHint(){if(hintBusy||crossingCount()===0)return;const i=nodes.map((n,i)=>({i,d:dist(n,solved[i])})).filter(x=>x.d>3).sort((a,b)=>b.d-a.d)[0]?.i;if(i===undefined)return;saveUndo();hintBusy=true;$('status').textContent='تلميح: نرتّب نقطة في موضعها الصحيح…';await animateNode(i,550);hintBusy=false;moves++;sound(740,.12);updateHud()}
+function reset(){nodes.forEach((n,i)=>{n.x=initial[i].x;n.y=initial[i].y});moves=0;undoStack=[];$('win').classList.remove('show');render()}
+function undo(){if(!undoStack.length||hintBusy)return;const prev=undoStack.pop();nodes.forEach((n,i)=>{n.x=prev[i].x;n.y=prev[i].y});moves=Math.max(0,moves-1);$('win').classList.remove('show');drawPositions();sound(350,.07)}
+$('undo').onclick=undo;$('hint').onclick=doHint;$('restart').onclick=reset;$('next').onclick=()=>{if(moves<best)best=moves;level++;try{localStorage.setItem('neonUntangleLevel',String(level))}catch(_){}generate()};$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'الصوت: مكتوم':'الصوت: يعمل';if(!muted)sound(540,.06)};
+generate();
+})();</script></body></html>
