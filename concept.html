@@ -71,7 +71,8 @@ header{display:flex;align-items:center;justify-content:space-between}.brand{disp
 <script>
 (()=> {
  const nodes=[...document.querySelectorAll('.node')],card=document.getElementById('artCard'),action=document.getElementById('action'),title=document.getElementById('levelTitle'),desc=document.getElementById('levelDesc'),state=document.getElementById('levelState'),num=document.getElementById('levelNum'),found=document.getElementById('found'),energy=document.getElementById('energy'),toast=document.getElementById('toast');
- let selected=3,completed=new Set([1,2]),toastTimer;\n const names=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
+ let selected=3,completed=new Set([1,2]),toastTimer;
+ const names=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
  function selectLevel(n){selected=n;nodes.forEach(el=>el.classList.toggle('active',Number(el.dataset.level)===n));num.textContent=String(n).padStart(2,'0');title.textContent='النبضة '+names[n-1];desc.textContent=completed.has(n)?'هذا المسار اكتمل وأصبح جزءاً من اللوحة الفنية.':n===3?'المسار التالي ينتظر أن تكتشفه.':'لغز جديد يضيف زاوية أخرى إلى شكل العالم.';state.textContent=completed.has(n)?'مكتمل':n===3?'متاح الآن':'استكشف';action.textContent=completed.has(n)?'شاهد أثر المسار':'أكمل المسار';}
  function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2200)}
  nodes.forEach(el=>{const n=Number(el.dataset.level);el.addEventListener('click',()=>selectLevel(n));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectLevel(n)}})});
