@@ -559,6 +559,17 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
 #gameScreen .cell.current .number-label{width:clamp(31px,82%,44px);height:clamp(31px,82%,44px);font-size:17px;background:#fff;color:#087987;border:3px solid #bafff4;box-shadow:0 0 0 5px #7ff7e777,0 0 24px #7ff7e7}
 @media(max-width:380px){#gameScreen .board{gap:5px;padding:8px}#gameScreen .number-label{width:30px;height:30px;font-size:16px}}
 
+
+#mapScreen .chapter-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:104px;height:auto;gap:10px;padding:12px 13px;overflow:visible}
+#mapScreen .chapter-copy{margin:0;height:auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#mapScreen .chapter-copy #chapterRange{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;min-width:0;line-height:1.35}
+#mapScreen .chapter-range-item{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:normal}
+#mapScreen .chapter-range-item+.chapter-range-item:before{content:'•';color:#ffe39b;font-size:12px;margin-inline-end:2px}
+#mapScreen .chapter-bottom{grid-column:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:86px;max-width:112px;align-self:center}
+#mapScreen .chapter-count{position:static;inset:auto;transform:none;width:54px;min-width:54px;height:42px;flex:0 0 42px;padding:0 6px;border-radius:13px;font-size:16px}
+#mapScreen .chapter-card .chapter-progress{position:static;inset:auto;transform:none;display:block;min-height:0;height:auto;max-height:none;max-width:112px;min-width:0;flex:0 1 auto;margin:0;padding:5px 7px;border-radius:11px;font-size:11px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-align:center}
+#mapScreen .chapter-stars-total{font-size:11px;line-height:1.2;white-space:normal}
+
 </style>
 </head>
 <body>
@@ -683,7 +694,7 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
     const nextUnfinishedLevel=Math.min(100,Math.max(1,Number(state.unlocked)||1));
     const totalStars=starTotal();
     $('chapterTitle').textContent=chapterName(mapChapter);
-    $('chapterRange').innerHTML='<span>المراحل <bdi dir="ltr">'+start+'–'+end+'</bdi></span> · <span>حجم اللوحة <bdi dir="ltr">'+boardSizeForLevel(start)+'×'+boardSizeForLevel(start)+'</bdi> إلى <bdi dir="ltr">'+boardSizeForLevel(end)+'×'+boardSizeForLevel(end)+'</bdi></span>';
+    $('chapterRange').innerHTML='<span class="chapter-range-item">المراحل <bdi dir="ltr">'+start+'–'+end+'</bdi></span><span class="chapter-range-item">حجم اللوحة <bdi dir="ltr">'+boardSizeForLevel(start)+'×'+boardSizeForLevel(start)+'</bdi> إلى <bdi dir="ltr">'+boardSizeForLevel(end)+'×'+boardSizeForLevel(end)+'</bdi></span>';
     $('chapterCount').innerHTML='<bdi dir="ltr">'+(mapChapter+1)+'/10</bdi>';
     $('chapterStars').textContent='نجومك المجمّعة: '+totalStars;
     $('chapterNav').innerHTML=Array.from({length:10},(_,i)=>{
