@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d2b">
+<title>NUMBER PATH — عالم يستيقظ</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap');
+:root{--night:#101d2b;--deep:#172b3b;--cream:#f3eedf;--mint:#9fe3bd;--gold:#f4ce7a;--muted:#a9bac0;--line:#ffffff20;font-family:'Baloo Bhaijaan 2',sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--night);color:var(--cream)}body{min-height:100svh;background:radial-gradient(ellipse at 50% 35%,#274454 0,#172c3b 44%,#101d2b 100%);overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.page{width:min(100%,560px);min-height:100svh;margin:auto;padding:env(safe-area-inset-top) 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;position:relative;isolation:isolate}
+.page:before,.page:after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(1px);pointer-events:none}.page:before{width:250px;height:250px;top:14%;left:-130px;background:#3a6b6740}.page:after{width:210px;height:210px;right:-115px;bottom:8%;background:#8a6c3a22}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:37px;height:37px;border:1px solid #b8e9ca70;border-radius:13px;display:grid;place-items:center;background:#b8e9ca12}.brand-mark svg{width:23px}.brand-name{font-size:15px;letter-spacing:2px;direction:ltr;font-weight:800}.brand-sub{font-size:10px;color:var(--muted);margin-top:-4px}.top-pill{border:1px solid var(--line);border-radius:99px;padding:6px 12px;color:#d6e1dc;font-size:12px;background:#ffffff08}
+.intro{padding:24px 2px 2px}.eyebrow{font-size:12px;color:var(--mint);font-weight:700;letter-spacing:.6px}.intro h1{font-size:clamp(29px,8vw,39px);line-height:1.15;margin:5px 0 6px;font-weight:800}.intro p{margin:0;color:#b9c8c7;font-size:14px;line-height:1.7;max-width:390px}
+.world-card{position:relative;margin-top:17px;border:1px solid #c9e7d31c;border-radius:28px;overflow:hidden;background:linear-gradient(155deg,#254553e8,#1b3442e8 60%,#192d3a);box-shadow:0 24px 55px #07121d70;min-height:420px}
+.world-head{position:absolute;z-index:4;top:17px;right:18px;left:18px;display:flex;justify-content:space-between;align-items:flex-start}.world-label{font-size:11px;color:#b9d4c7}.world-title{font-size:19px;font-weight:800}.progress-pill{background:#101f2ab8;border:1px solid #ffffff20;border-radius:13px;padding:7px 10px;text-align:center;min-width:83px}.progress-pill b{display:block;font-size:16px;color:var(--mint);direction:ltr}.progress-pill small{font-size:10px;color:#c3d2cd}
+.world-art{position:absolute;inset:0;width:100%;height:100%}.island{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:filter .25s,transform .25s}.island:hover,.island:focus{filter:brightness(1.15);transform:translateY(-3px)}.island.selected{filter:drop-shadow(0 0 12px #a6f0c7a8)}.island:focus{outline:none}.island-name{font:700 11px 'Baloo Bhaijaan 2',sans-serif;fill:#f4eedf}.island-num{font:800 13px 'Baloo Bhaijaan 2',sans-serif;fill:#173142}.spark{animation:float 3.5s ease-in-out infinite}.spark:nth-of-type(2n){animation-delay:-1.4s}
+.world-foot{position:absolute;z-index:4;bottom:16px;right:16px;left:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.world-foot span{font-size:11px;color:#c2d4ce}.world-foot strong{color:var(--gold);font-size:13px}
+.info{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:15px 2px 10px}.info h2{font-size:18px;margin:0 0 1px}.info p{font-size:12px;color:var(--muted);margin:0;line-height:1.55}.state{font-size:10px;border:1px solid #9fe3bd55;color:var(--mint);border-radius:99px;padding:5px 9px;white-space:nowrap}
+.action{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:57px;border-radius:18px;background:linear-gradient(100deg,#f2d38c,#e9bd68);color:#263542;font-size:18px;font-weight:800;box-shadow:0 5px 0 #aa8145,0 12px 25px #080f1740;transition:transform .16s,box-shadow .16s}.action:active{transform:translateY(3px);box-shadow:0 2px 0 #aa8145}.action svg{width:21px}.secondary{display:flex;justify-content:center;gap:8px;padding:17px 8px 0;color:#a9bfbb;text-decoration:none;font-size:12px}.secondary svg{width:15px}
+.bottom-note{text-align:center;color:#6f8889;font-size:10px;margin-top:auto;padding-top:22px}
+.toast{position:fixed;z-index:10;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,18px);opacity:0;pointer-events:none;background:#f3eedf;color:#1b303b;padding:10px 16px;border-radius:14px;font-size:13px;box-shadow:0 10px 30px #0005;transition:.25s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.restored .dead-canopy{opacity:.08}.restored .green-canopy{opacity:1}.green-canopy{opacity:.16;transition:opacity 1.2s}.restored .river{stroke-dashoffset:0}.river{stroke-dasharray:260;stroke-dashoffset:260;transition:stroke-dashoffset 1.5s ease}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@media(max-height:760px){.intro{padding-top:16px}.world-card{min-height:370px;margin-top:12px}.bottom-note{padding-top:14px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="top">
+ <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 18 9 6l5 12 6-12" stroke="#9fe3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="6" r="2" fill="#f4ce7a"/><circle cx="14" cy="18" r="2" fill="#9fe3bd"/></svg></span><div><div class="brand-name">NUMBER PATH</div><div class="brand-sub">رحلة تعيد الحياة إلى العالم</div></div></div>
+ <div class="top-pill">نموذج الرؤية الجديدة</div>
+</header>
+<section class="intro"><div class="eyebrow">كل مسار يوقظ شيئاً</div><h1>العالم ينتظر<br>خطوتك التالية.</h1><p>لم تعد الأرقام مجرد مراحل. كل لغز تكتشفه يعيد الضوء إلى مكان نسي كيف يكون حيّاً.</p></section>
+<section class="world-card" id="worldCard" aria-label="خريطة عالم NUMBER PATH">
+ <div class="world-head"><div><div class="world-label">العالم الأول · الفصل 01</div><div class="world-title">غابة البدايات</div></div><div class="progress-pill"><b id="progressText">32%</b><small>استعادة الحياة</small></div></div>
+ <svg class="world-art" viewBox="0 0 520 440" role="img" aria-label="جزر عائمة متصلة بخط من الضوء">
+  <defs>
+   <linearGradient id="isle" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#719a83"/><stop offset="1" stop-color="#355b55"/></linearGradient>
+   <linearGradient id="rock" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52747a"/><stop offset="1" stop-color="#263f50"/></linearGradient>
+   <linearGradient id="energy" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f5d78e"/><stop offset="1" stop-color="#a6edc2"/></linearGradient>
+   <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <circle cx="255" cy="222" r="160" fill="#8bd7b5" opacity=".035"/><circle cx="255" cy="222" r="118" fill="none" stroke="#d6e8d8" opacity=".08" stroke-dasharray="3 9"/>
+  <path class="river" d="M78 291 C140 255 151 205 230 224 S337 279 430 157" fill="none" stroke="url(#energy)" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+  <path d="M78 291 C140 255 151 205 230 224 S337 279 430 157" fill="none" stroke="#dff8d9" stroke-width="1" stroke-dasharray="2 8" opacity=".7"/>
+  <g class="island" data-island="0" tabindex="0" role="button" aria-label="جزيرة الجذور، مفتوحة">
+   <ellipse cx="85" cy="307" rx="62" ry="12" fill="#081925" opacity=".3"/><path d="M26 280 48 264 119 261 146 280 127 314 92 333 48 316Z" fill="url(#rock)"/><path d="M27 274Q81 244 142 274L150 288Q92 311 20 287Z" fill="url(#isle)"/><g class="dead-canopy"><circle cx="58" cy="260" r="18" fill="#596d69"/><circle cx="89" cy="250" r="22" fill="#526764"/><circle cx="119" cy="263" r="16" fill="#61746c"/></g><g class="green-canopy"><circle cx="58" cy="260" r="18" fill="#83c88e"/><circle cx="89" cy="250" r="22" fill="#a0d99a"/><circle cx="119" cy="263" r="16" fill="#72b982"/></g><circle cx="86" cy="285" r="13" fill="#f4ce7a"/><text class="island-num" x="86" y="290" text-anchor="middle">1</text><text class="island-name" x="86" y="350" text-anchor="middle">الجذور</text>
+  </g>
+  <g class="island selected" data-island="1" tabindex="0" role="button" aria-label="جزيرة النبع، المنطقة الحالية">
+   <ellipse cx="232" cy="234" rx="69" ry="13" fill="#081925" opacity=".3"/><path d="M163 204 190 187 271 188 302 211 282 250 236 270 187 250Z" fill="url(#rock)"/><path d="M160 203Q232 170 304 205L309 220Q230 249 156 218Z" fill="url(#isle)"/><g class="dead-canopy"><circle cx="192" cy="190" r="18" fill="#64736d"/><circle cx="225" cy="178" r="22" fill="#596b66"/><circle cx="263" cy="192" r="17" fill="#66746c"/></g><g class="green-canopy"><circle cx="192" cy="190" r="18" fill="#83c88e"/><circle cx="225" cy="178" r="22" fill="#a0d99a"/><circle cx="263" cy="192" r="17" fill="#72b982"/></g><path d="M210 222q20-20 39 0t-39 0" fill="#86d9ce" opacity=".7"/><circle cx="232" cy="215" r="15" fill="#f4ce7a"/><text class="island-num" x="232" y="220" text-anchor="middle">2</text><text class="island-name" x="232" y="286" text-anchor="middle">النبع</text>
+  </g>
+  <g class="island" data-island="2" tabindex="0" role="button" aria-label="جزيرة القمم، مقفلة">
+   <ellipse cx="430" cy="166" rx="57" ry="12" fill="#081925" opacity=".3"/><path d="M374 140 398 124 459 123 486 143 470 176 430 194 390 176Z" fill="url(#rock)"/><path d="M372 138Q428 112 488 140L490 152Q430 177 369 153Z" fill="#526f70"/><path d="m405 132 23-38 25 39-20-9-11 11Z" fill="#6b7880"/><path d="m428 112 11-18 12 21" fill="none" stroke="#b8c6c4" stroke-width="4" stroke-linecap="round"/><circle cx="430" cy="151" r="14" fill="#64727b"/><text class="island-name" x="430" y="215" text-anchor="middle">القمم</text><path d="M423 145h14m-7-7v14" stroke="#c9d5d0" stroke-width="2" opacity=".7"/>
+  </g>
+  <g class="spark" fill="#f5d78e"><path d="m147 115 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><circle cx="350" cy="300" r="3"/><path d="m360 93 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></g>
+  <g fill="#a6edc2" opacity=".65"><circle cx="180" cy="90" r="2"/><circle cx="315" cy="130" r="2"/><circle cx="110" cy="180" r="2"/><circle cx="390" cy="260" r="2"/></g>
+ </svg>
+ <div class="world-foot"><span>اختر منطقة لاكتشاف حكايتها</span><strong>✦ 3 مناطق</strong></div>
+</section>
+<section class="info"><div><h2 id="islandTitle">نبع الحياة</h2><p id="islandDesc">أول مصدر للطاقة بدأ يستيقظ. أكمل مسارك لتتدفق المياه من جديد.</p></div><span class="state" id="islandState">المنطقة الحالية</span></section>
+<button class="action" id="restoreBtn"><span>ابدأ الاستعادة</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<a class="secondary" href="./index.html"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 5 7 12l7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>العودة إلى النسخة الحالية من اللعبة</a>
+<footer class="bottom-note">تصور بصري تجريبي — لا يغيّر تقدمك أو مراحل اللعبة الأصلية</footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+ const card=document.getElementById('worldCard'),title=document.getElementById('islandTitle'),desc=document.getElementById('islandDesc'),state=document.getElementById('islandState'),btn=document.getElementById('restoreBtn'),toast=document.getElementById('toast'),progress=document.getElementById('progressText');
+ const data=[
+  {title:'جزيرة الجذور',desc:'أرض قديمة بدأت تستعيد خضرتها. هنا تعلّم العالم أول نبضة.',state:'تم إيقاظها'},
+  {title:'نبع الحياة',desc:'أول مصدر للطاقة بدأ يستيقظ. أكمل مسارك لتتدفق المياه من جديد.',state:'المنطقة الحالية'},
+  {title:'قمم الصدى',desc:'قمم صامتة تنتظر وصول الطاقة. ستُفتح بعد استعادة النبع.',state:'منطقة لم تُفتح'}
+ ];
+ let selected=1,restored=false,timer;
+ function choose(i){selected=i;document.querySelectorAll('.island').forEach((el,n)=>el.classList.toggle('selected',n===i));title.textContent=data[i].title;desc.textContent=data[i].desc;state.textContent=data[i].state;btn.querySelector('span').textContent=i===2?'المنطقة مقفلة':i===0?'عرض أثر الاستعادة':restored?'تم إيقاظ النبع':'ابدأ الاستعادة';}
+ document.querySelectorAll('.island').forEach((el,i)=>{el.addEventListener('click',()=>choose(i));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i)}})});
+ btn.addEventListener('click',()=>{if(selected===2){toast.textContent='استعد النبع أولاً لفتح هذه المنطقة';}else if(selected===0){toast.textContent='هذه المنطقة استعادت خضرتها بالفعل';}else if(!restored){restored=true;card.classList.add('restored');progress.textContent='48%';title.textContent='النبع يستيقظ!';desc.textContent='تدفقت أول خيوط الطاقة عبر الجزر. هذا هو الأثر الذي سيتركه كل لغز تحله.';state.textContent='تمت الاستعادة';btn.querySelector('span').textContent='تم إيقاظ النبع';toast.textContent='عاد الضوء إلى نبع الحياة ✦';}else{toast.textContent='الخطوة التالية: ربط هذا الأثر بلغز حقيقي';}toast.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>toast.classList.remove('show'),2400);});
+})();
+</script>
+</body>
+</html>
