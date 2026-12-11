@@ -532,6 +532,33 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
 @media(max-height:700px){#gameScreen .board{width:min(100%,calc(100dvh - 205px))}}
 @media(prefers-reduced-motion:reduce){#gameScreen .board .cell,#gameScreen .number-label{transition:none}#gameScreen .cell.hint{animation:none}}
 
+
+/* Refinements: compact chapter card, generous map targets, readable prism cells */
+#mapScreen .chapter-card{min-height:112px;height:auto;flex:0 0 auto;align-items:center;gap:10px;padding:12px 14px;overflow:visible}
+#mapScreen .chapter-copy{min-width:0;flex:1 1 auto;align-self:center}
+#mapScreen .chapter-copy p{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#mapScreen .chapter-bottom{min-width:92px;max-width:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:0 0 auto}
+#mapScreen .chapter-count{width:54px;height:44px;min-height:44px;border-radius:14px;font-size:16px}
+#mapScreen .chapter-card .chapter-progress{position:static;inset:auto;min-height:0;height:auto;margin:0;padding:5px 7px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 6px;max-width:116px;border-radius:12px;background:#ffffff16;font-size:11px;line-height:1.2;text-align:center;white-space:normal}
+#mapScreen .chapter-stars-total,#mapScreen .chapter-stars-next{white-space:normal;line-height:1.2}
+#mapScreen .path-node{cursor:pointer;touch-action:manipulation}
+#mapScreen .path-node .node-hit{fill:transparent;stroke:transparent;pointer-events:all}
+#mapScreen .path-node .node-halo{r:29}
+#mapScreen .path-node .node-core{r:22;stroke-width:3}
+#mapScreen .path-node.current .node-halo{r:32}
+#mapScreen .path-node.current .node-core{r:23}
+#mapScreen .path-node text{font-size:16px;font-weight:900}
+#mapScreen .path-node:focus-visible .node-hit{stroke:#f6c65e;stroke-width:3}
+#mapScreen .chapter-stars-total{font-size:11px}
+#gameScreen .board{gap:clamp(5px,1.5vw,8px);padding:clamp(8px,2.2vw,13px)}
+#gameScreen .board .cell{clip-path:polygon(25% 3%,75% 3%,98% 50%,75% 97%,25% 97%,2% 50%);background:linear-gradient(145deg,#38376f,#272650);filter:drop-shadow(0 2px 4px #08091f99);transition:background .16s,filter .16s}
+#gameScreen .board .cell.path{background:linear-gradient(145deg,#405986,#2d3c70)}
+#gameScreen .board .cell.visited{background:linear-gradient(145deg,#267d8c,#285477);filter:drop-shadow(0 0 8px #4edac499)}
+#gameScreen .board .cell.current{background:linear-gradient(145deg,#a5fff4,#35c7c5);filter:drop-shadow(0 0 0 3px #c1fff4) drop-shadow(0 0 16px #66f5e7);outline:2px solid #c2fff5;outline-offset:-4px}
+#gameScreen .number-label{width:clamp(28px,78%,42px);height:clamp(28px,78%,42px);font-size:16px;line-height:1;font-weight:900;border-width:2px}
+#gameScreen .cell.current .number-label{width:clamp(31px,82%,44px);height:clamp(31px,82%,44px);font-size:17px;background:#fff;color:#087987;border:3px solid #bafff4;box-shadow:0 0 0 5px #7ff7e777,0 0 24px #7ff7e7}
+@media(max-width:380px){#gameScreen .board{gap:5px;padding:8px}#gameScreen .number-label{width:30px;height:30px;font-size:16px}}
+
 </style>
 </head>
 <body>
@@ -686,7 +713,7 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
       const complete=!locked&&(stars>0||(level===state.level&&state.completed));
       const current=!locked&&!complete&&level===nextUnfinishedLevel;
       const group=make('g',{class:'path-node '+(locked?'locked':complete?'done':current?'current':'available'),transform:'translate('+p[0]+' '+p[1]+')',tabindex:'0',role:'button','aria-label':'المرحلة '+level+(locked?'، مقفلة':complete?'، مكتملة':current?'، المرحلة الحالية':'، متاحة'),'data-level':level},svg);
-      make('circle',{class:'node-halo',r:locked?21:current?27:24},group);
+      make('circle',{class:'node-hit',r:26},group);make('circle',{class:'node-halo',r:locked?29:current?32:29},group);
       make('circle',{class:'node-core',r:locked?15:current?19:17},group);
       const label=make('text',{x:0,y:5,'text-anchor':'middle','font-size':level>99?11:13,'font-weight':'800','font-family':'inherit'},group);
       label.textContent=String(level);
@@ -726,8 +753,8 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
     else{showLoading(true);if(navigate)showScreen('game');try{const fresh=await generateLevelAsync(state.level);if(requestToken!==levelRequestToken)return;state.n=fresh.n;state.solution=fresh.solution;state.checkpoints=fresh.checkpoints;}catch(error){if(requestToken!==levelRequestToken)return;showLoading(false);toast('تعذر تجهيز المرحلة. أعد المحاولة.');showScreen('map');return;}state.path=[];state.moves=0;state.elapsed=0;state.completed=false;}
     if(requestToken!==levelRequestToken)return;showLoading(false);state.hintCell=null;state.drawing=false;$('winModal').classList.add('hidden');render();applyTheme();$('soundBtn').innerHTML=icon(state.sound?'volume':'muted');setStatus(state.path.length?'تابع من حيث توقفت':'ابدأ من الرقم 1');persist();if(navigate){if(state.completed){stopClock();renderWinStars(Number(earnedStars[state.level]||1));$('winTime').textContent=timeText(elapsedNow());$('winMoves').textContent=state.moves;showScreen('win');drawPath(null,true);}else{showScreen('game');startClock();}}else{showScreen('home');pauseClock();}}
   function markBad(cell){const el=boardEl.querySelector(`[data-cell="${cell}"]`);if(el){el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),280);}sound('bad');}
-  function addCell(cell){if(state.completed||!Number.isInteger(cell))return;if(!state.path.length){if(!checkpointAt(cell)||checkpointAt(cell).number!==1){toast('ابدأ من الرقم 1');sound('bad');return;}state.path.push(cell);state.moves++;state.hintCell=null;saveAndRender();animateCell(cell,false);sound('tap',state.path.length-1);vibrate();setStatus('أحسنت! تابع إلى الرقم 2');return;}
-    const last=state.path[state.path.length-1];if(cell===last)return;if(state.path.length>1&&cell===state.path[state.path.length-2]){undo();return;}if(state.path.includes(cell)){toast('لا يمكنك تكرار الخلية');sound('bad');return;}if(!neighbors(last,cell))return;const cp=checkpointAt(cell);if(cp&&cp.number!==expectedNumber()){markBad(cell);toast(`ابحث عن الرقم ${expectedNumber()} أولاً`);return;}state.path.push(cell);state.moves++;state.hintCell=null;saveAndRender();animateCell(cell,!!cp);sound('tap',state.path.length-1);vibrate();if(cp)setStatus(cp.number===state.checkpoints.length?'وصلت إلى آخر رقم!':`وصلت إلى الرقم ${cp.number}، تابع`);else setStatus('تابع ملء الخلايا');if(state.path.length===state.n*state.n)checkWin();}
+  function addCell(cell,fromDrag=false){if(state.completed||!Number.isInteger(cell))return;if(!state.path.length){if(!checkpointAt(cell)||checkpointAt(cell).number!==1){toast('ابدأ من الرقم 1');sound('bad');return;}state.path.push(cell);state.moves++;state.hintCell=null;saveAndRender();animateCell(cell,false);sound('tap',state.path.length-1);vibrate();setStatus('أحسنت! تابع إلى الرقم 2');return;}
+    const last=state.path[state.path.length-1];if(cell===last)return;if(state.path.length>1&&cell===state.path[state.path.length-2]){if(!fromDrag)undo();return;}if(state.path.includes(cell)){toast('لا يمكنك تكرار الخلية');sound('bad');return;}if(!neighbors(last,cell))return;const cp=checkpointAt(cell);if(cp&&cp.number!==expectedNumber()){markBad(cell);toast(`ابحث عن الرقم ${expectedNumber()} أولاً`);return;}state.path.push(cell);state.moves++;state.hintCell=null;saveAndRender();animateCell(cell,!!cp);sound('tap',state.path.length-1);vibrate();if(cp)setStatus(cp.number===state.checkpoints.length?'وصلت إلى آخر رقم!':`وصلت إلى الرقم ${cp.number}، تابع`);else setStatus('تابع ملء الخلايا');if(state.path.length===state.n*state.n)checkWin();}
   function undo(){if(!state.path.length||state.completed)return;state.path.pop();state.moves++;state.hintCell=null;saveAndRender();sound('undo',state.path.length);setStatus(state.path.length?'تم التراجع خطوة':'ابدأ من الرقم 1');}
   function animateCell(cell,ripple){const el=boardEl.querySelector('[data-cell="'+cell+'"]');if(!el)return;el.classList.remove('pop-in','ripple');void el.offsetWidth;el.classList.add('pop-in');if(ripple)el.classList.add('ripple');}
   function checkWin(){const passed=state.checkpoints.every((cp,i)=>state.path.indexOf(cp.cell)>=0&&(i===0||state.path.indexOf(cp.cell)>state.path.indexOf(state.checkpoints[i-1].cell)));if(!passed){toast('تأكد من المرور بالأرقام بالترتيب');return;}state.completed=true;stopClock();if(state.daily)completeDaily();if(!state.daily&&state.level>state.best){state.best=state.level;localStorage.setItem('np_best',String(state.best));}const oldBest=Number(localStorage.getItem(`np_best_time_${state.level}`)||0),t=elapsedNow();if(!state.daily&&(!oldBest||t<oldBest))localStorage.setItem(`np_best_time_${state.level}`,String(t));if(!state.daily){state.unlocked=Math.max(state.unlocked,Math.min(100,state.level+1));localStorage.setItem('np_level',String(state.unlocked));}const stars=state.moves<=state.n*state.n+2?3:state.moves<=state.n*state.n+8?2:1;if(!state.daily){earnedStars[state.level]=Math.max(Number(earnedStars[state.level]||0),stars);localStorage.setItem(STARS,JSON.stringify(earnedStars));const nextLevel=state.level+1;if(nextLevel<=100){if(isChapterStart(nextLevel)&&starTotal()<requiredStarsForLevel(nextLevel))state.unlocked=Math.max(state.unlocked,state.level);else state.unlocked=Math.max(state.unlocked,nextLevel);}if(state.unlocked<100&&isChapterStart(state.unlocked+1)&&starTotal()>=requiredStarsForLevel(state.unlocked+1))state.unlocked++;localStorage.setItem('np_level',String(state.unlocked));}$('winMoves').textContent=state.moves;$('winTime').textContent=timeText(t);renderWinStars(stars);showScreen('win');showConfetti();drawPath(null,true);persist();sound('win');updateStats();renderMap();setStatus('ممتاز! اكتملت اللوحة');}
@@ -736,19 +763,58 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
     const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2),local=matrix.inverse().transformPoint(new DOMPoint(dx,dy));
     return {x:local.x+boardEl.clientWidth/2,y:local.y+boardEl.clientHeight/2};
   }
-  function pointerCell(e){
-    const el=document.elementFromPoint(e.clientX,e.clientY),cell=el&&el.closest('.cell');
-    if(cell)return Number(cell.dataset.cell);
-    const n=state.n,gap=parseFloat(getComputedStyle(boardEl).columnGap)||0,p=pointerPosition(e),step=(boardEl.clientWidth-gap*(n-1))/n;
-    if(step<=0||p.x<0||p.y<0||p.x>boardEl.clientWidth||p.y>boardEl.clientHeight)return null;
-    const col=Math.max(0,Math.min(n-1,Math.floor((p.x+gap/2)/(step+gap))));
-    const row=Math.max(0,Math.min(n-1,Math.floor((p.y+gap/2)/(step+gap))));
-    const cx=col*(step+gap)+step/2,cy=row*(step+gap)+step/2;
-    return Math.hypot(p.x-cx,p.y-cy)<=step*.78?row*n+col:null;
+  function nearestCellAt(point){
+    let best=-1,bestDistance=Infinity,bestSize=0;
+    boardEl.querySelectorAll('.cell').forEach(el=>{
+      const x=el.offsetLeft+el.offsetWidth/2,y=el.offsetTop+el.offsetHeight/2;
+      const distance=Math.hypot(point.x-x,point.y-y);
+      if(distance<bestDistance){bestDistance=distance;best=Number(el.dataset.cell);bestSize=Math.max(el.offsetWidth,el.offsetHeight);}
+    });
+    return best>=0&&bestDistance<=bestSize*1.08?best:null;
   }
-  boardEl.addEventListener('pointerdown',e=>{if(state.completed)return;e.preventDefault();state.drawing=true;try{boardEl.setPointerCapture(e.pointerId);}catch(_){}const c=pointerCell(e);if(c!==null)addCell(c);drawPath(pointerPosition(e));});
-  boardEl.addEventListener('pointermove',e=>{if(!state.drawing)return;e.preventDefault();const c=pointerCell(e);if(c!==null)addCell(c);drawPath(pointerPosition(e));});
-  function endDraw(){if(!state.drawing)return;state.drawing=false;drawPath();persist();}
+  function pointerCell(e){return nearestCellAt(pointerPosition(e));}
+  function extendDragToCell(target){
+    if(target===null||!Number.isInteger(target)||!state.path.length)return;
+    let current=state.path[state.path.length-1];
+    if(target===current||state.path.length>1&&target===state.path[state.path.length-2])return;
+    let guard=0;
+    while(current!==target&&guard++<state.n*2){
+      const row=Math.floor(current/state.n),col=current%state.n,tr=Math.floor(target/state.n),tc=target%state.n;
+      const dr=tr-row,dc=tc-col;
+      if(!dr&&!dc)break;
+      let next;
+      if(Math.abs(dc)>Math.abs(dr))next=current+Math.sign(dc);
+      else if(Math.abs(dr)>Math.abs(dc))next=current+Math.sign(dr)*state.n;
+      else next=Math.abs(dc)?current+Math.sign(dc):current+Math.sign(dr)*state.n;
+      if(!neighbors(current,next)||state.path.includes(next))break;
+      const before=state.path.length;addCell(next,true);
+      if(state.path.length===before)break;
+      current=next;
+      if(state.completed)break;
+    }
+  }
+  function processDragSegment(from,to){
+    const dx=to.x-from.x,dy=to.y-from.y,distance=Math.hypot(dx,dy);
+    const cell=boardEl.querySelector('.cell'),spacing=Math.max(8,Math.min(cell?.offsetWidth||24,cell?.offsetHeight||24)*.22);
+    const steps=Math.max(1,Math.ceil(distance/spacing));
+    for(let i=1;i<=steps;i++){
+      const t=i/steps,point={x:from.x+dx*t,y:from.y+dy*t},target=nearestCellAt(point);
+      if(target!==null)extendDragToCell(target);
+      if(state.completed)break;
+    }
+  }
+  let lastPointerPoint=null;
+  boardEl.addEventListener('pointerdown',e=>{
+    if(state.completed)return;e.preventDefault();state.drawing=true;lastPointerPoint=pointerPosition(e);
+    try{boardEl.setPointerCapture(e.pointerId);}catch(_){}
+    const c=nearestCellAt(lastPointerPoint);if(c!==null)addCell(c,false);drawPath(lastPointerPoint);
+  });
+  boardEl.addEventListener('pointermove',e=>{
+    if(!state.drawing)return;e.preventDefault();const point=pointerPosition(e);
+    if(lastPointerPoint)processDragSegment(lastPointerPoint,point);
+    lastPointerPoint=point;drawPath(point);
+  });
+  function endDraw(){if(!state.drawing)return;state.drawing=false;lastPointerPoint=null;drawPath();persist();}
   boardEl.addEventListener('pointerup',endDraw);boardEl.addEventListener('pointercancel',endDraw);boardEl.addEventListener('lostpointercapture',endDraw);
   function hint(){
     if(state.completed)return;
