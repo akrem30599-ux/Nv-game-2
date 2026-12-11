@@ -784,20 +784,21 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
     return best>=0&&bestDistance<=bestSize*1.08?best:null;
   }
   function pointerCell(e){return nearestCellAt(pointerPosition(e));}
+  function nextDragCell(current,target,n){
+    const row=Math.floor(current/n),col=current%n,tr=Math.floor(target/n),tc=target%n,dr=tr-row,dc=tc-col;
+    if(!dr&&!dc)return current;
+    if(Math.abs(dc)>Math.abs(dr))return current+Math.sign(dc);
+    if(Math.abs(dr)>Math.abs(dc))return current+Math.sign(dr)*n;
+    return Math.abs(dc)?current+Math.sign(dc):current+Math.sign(dr)*n;
+  }
   function extendDragToCell(target){
     if(target===null||!Number.isInteger(target)||!state.path.length)return;
     let current=state.path[state.path.length-1];
     if(target===current||state.path.length>1&&target===state.path[state.path.length-2])return;
     let guard=0;
     while(current!==target&&guard++<state.n*2){
-      const row=Math.floor(current/state.n),col=current%state.n,tr=Math.floor(target/state.n),tc=target%state.n;
-      const dr=tr-row,dc=tc-col;
-      if(!dr&&!dc)break;
-      let next;
-      if(Math.abs(dc)>Math.abs(dr))next=current+Math.sign(dc);
-      else if(Math.abs(dr)>Math.abs(dc))next=current+Math.sign(dr)*state.n;
-      else next=Math.abs(dc)?current+Math.sign(dc):current+Math.sign(dr)*state.n;
-      if(!neighbors(current,next)||state.path.includes(next))break;
+      const next=nextDragCell(current,target,state.n);
+      if(next===null||!neighbors(current,next)||state.path.includes(next))break;
       const before=state.path.length;addCell(next,true);
       if(state.path.length===before)break;
       current=next;
@@ -856,9 +857,8 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
     for(let i=1;i<solution.length;i++){
       const target=solution[i];let guard=0;
       while(current!==target&&guard++<n*2){
-        const row=Math.floor(current/n),col=current%n,tr=Math.floor(target/n),tc=target%n,dr=tr-row,dc=tc-col;
-        if(!dr&&!dc)break;
-        const next=Math.abs(dc)>Math.abs(dr)?current+Math.sign(dc):Math.abs(dr)>Math.abs(dc)?current+Math.sign(dr)*n:current+Math.sign(dc);
+        const next=nextDragCell(current,target,n);
+        if(next===current)break;
         if(Math.abs(Math.floor(next/n)-Math.floor(current/n))+Math.abs(next%n-current%n)!==1)throw new Error('non-adjacent drag transition');
         result.push(next);current=next;
       }
