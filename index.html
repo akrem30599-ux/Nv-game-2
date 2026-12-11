@@ -876,10 +876,10 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
       if(!valid)throw new Error('Drag path regression failed at level '+level);
       results.push({level,size:n+'x'+n,cells:simulated.length,passed:true});
     }
-    console.table(results);return results;
+    console.table(results);toast('اختبار منطق السحب نجح للمراحل 1 و5 و20');return results;
   }
   function neighborsForTest(a,b,n){return Math.abs(Math.floor(a/n)-Math.floor(b/n))+Math.abs(a%n-b%n)===1;}
-  applyTheme();const savedLevel=Math.max(1,Number(localStorage.getItem('np_level')||1));state.unlocked=Math.min(100,savedLevel);if(new URLSearchParams(location.search).get('np-test')==='drag'){runDragRegressionTests().catch(error=>console.error('NUMBER PATH drag regression:',error));}let initial=1;try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Number.isInteger(saved.level)&&saved.level<=state.unlocked)initial=saved.level;}catch(_){}startLevel(initial,true,false);
+  applyTheme();const savedLevel=Math.max(1,Number(localStorage.getItem('np_level')||1));state.unlocked=Math.min(100,savedLevel);if(new URLSearchParams(location.search).get('np-test')==='drag'){runDragRegressionTests().catch(error=>{console.error('NUMBER PATH drag regression:',error);toast('فشل اختبار السحب: '+(error.message||'خطأ غير معروف'));});}let initial=1;try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Number.isInteger(saved.level)&&saved.level<=state.unlocked)initial=saved.level;}catch(_){}startLevel(initial,true,false);
 })();
 
 </script>
