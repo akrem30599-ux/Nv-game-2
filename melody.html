@@ -36,8 +36,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;fle
 <header><div class="brand">فكّ التشابك <small>NEON UNTANGLE</small></div><div class="pill">المستوى <b id="level">01</b></div></header>
 <div class="stats"><div class="pill">التقاطعات: <b id="crossings">0</b></div><div class="pill">أفضل: <b id="best">—</b></div><div class="pill">الحركات: <b id="moves">0</b></div></div>
 <section class="intro"><h1>حرّر الخطوط من التشابك</h1><p>اسحب الدوائر والمربعات حتى تختفي كل التقاطعات</p></section>
-<div class="board-wrap"><svg id="board" viewBox="0 0 400 400" aria-label="لوحة اللغز"></svg><div class="overlay" id="win"><div class="dialog"><h2>رائع! ✨</h2><p>فككت جميع الخطوط بنجاح.</p><button class="btn primary" id="next">المستوى التالي</button></div></div></div>
-<div class="hud"><span>اسحب أي نقطة إلى مكان جديد</span><span id="levelName">لغز متجدد</span></div>
+<div class="board-wrap"><svg id="board" viewBox="0 0 400 400" aria-label="لوحة اللغز"></svg><div class="overlay" id="win"><div class="dialog"><h2>رائع! ✨</h2><p>فككت جميع الخطوط بنجاح.</p><p id="rewardName"></p><button class="btn" id="openCollection">مجموعة الأشكال</button><button class="btn primary" id="next">المستوى التالي</button></div></div></div><div class="overlay" id="collection"><div class="dialog"><h2>مجموعة الأشكال ✦</h2><p id="collectionItems">لم تجمع أي شكل بعد.</p><button class="btn primary" id="closeCollection">عودة</button></div></div>
+<div class="hud"><span>اسحب أي نقطة إلى مكان جديد</span><span id="levelName">لغز متجدد</span> <button class="btn collection-btn" id="collectionBtn">مجموعتي ✦</button></div>
 <div class="status" id="status">ابدأ بتحريك النقاط المضيئة</div>
 <div class="actions"><button class="btn" id="undo">تراجع</button><button class="btn" id="hint">تلميح</button><button class="btn" id="restart">إعادة</button><button class="mute-icon" id="mute" type="button" aria-label="كتم الصوت" title="كتم الصوت">♫</button></div>
 <div class="hint">كل خط يبقى متصلاً. أزل جميع التقاطعات للفوز.</div>
