@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#f6f8ff">
+  <meta name="theme-color" content="#00ffcc">
+<link rel="manifest" href="/Nv-game-2/manifest.json">
   <title>NUMBER PATH — مسار الأرقام</title>
 
 <style>
@@ -882,6 +883,13 @@ body.dark #mapScreen .path-node.locked text{fill:#f0eaff}
   applyTheme();const savedLevel=Math.max(1,Number(localStorage.getItem('np_level')||1));state.unlocked=Math.min(100,savedLevel);if(new URLSearchParams(location.search).get('np-test')==='drag'){runDragRegressionTests().catch(error=>{console.error('NUMBER PATH drag regression:',error);toast('فشل اختبار السحب: '+(error.message||'خطأ غير معروف'));});}let initial=1;try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Number.isInteger(saved.level)&&saved.level<=state.unlocked)initial=saved.level;}catch(_){}startLevel(initial,true,false);
 })();
 
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/Nv-game-2/service-worker.js", { scope: "/Nv-game-2/" }).catch(error => console.error("Service worker registration failed:", error));
+  });
+}
 </script>
 </body>
 </html>
