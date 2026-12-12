@@ -78,7 +78,7 @@ const PICTURE_BASE=[
 ['طائر',[[.06,.58],[.28,.36],[.46,.52],[.68,.22],[.94,.08],[.82,.38],[.62,.58],[.92,.72],[.64,.7],[.46,.9],[.28,.68]]],
 ['صاروخ',[[.5,.04],[.72,.28],[.78,.62],[.66,.78],[.66,.94],[.5,.82],[.34,.94],[.34,.78],[.22,.62],[.28,.28]]],
 ['جبل',[[.04,.88],[.32,.3],[.46,.58],[.66,.12],[.96,.88]]],
-['منارة',[[.32,.94],[.38,.3],[.28,.3],[.5,.06],[.72,.3],[.62,.3],[.68,.94],[.32,.94],[.24,.94],[.76,.94]]]
+['منارة',[[.32,.94],[.38,.3],[.28,.3],[.5,.06],[.72,.3],[.62,.3],[.68,.94]]]
 ];
 function buildPictureLibrary(){return PICTURE_BASE.map(([name,src],index)=>{const count=6+Math.round(index*20/14),points=[];for(let i=0;i<count;i++){const q=i/count*src.length,k=Math.floor(q),t=q-k,A=src[k%src.length],B=src[(k+1)%src.length];points.push({x:A[0]*(1-t)+B[0]*t,y:A[1]*(1-t)+B[1]*t})}return{name,points,edges:points.map((_,i)=>[i,(i+1)%count])}})}
 const PICTURES=buildPictureLibrary();
