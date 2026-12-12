@@ -79,7 +79,7 @@ let activeShape=null,lockedPins=new Set(),wonLevel=0;
 function getCollection(){try{return JSON.parse(localStorage.getItem('neonShapeCollection')||'[]')}catch(_){return[]}}
 function saveCollection(name){if(!name)return;const list=getCollection();if(!list.includes(name)){list.push(name);try{localStorage.setItem('neonShapeCollection',JSON.stringify(list))}catch(_){}}}
 function showCollection(){const list=getCollection();$('collectionItems').textContent=list.length?list.map(n=>'✦ '+n).join('   •   '):'لم تجمع أي شكل بعد.';$('collection').classList.add('show')}
-function pointSet(shape,count){const p=shape.p,out=[];for(let i=0;i<count;i++){const q=(i/count)*p.length,k=Math.floor(q),t=q-k,A=p[k%p.length],B=p[(k+1)%p.length];out.push({x:66+(A[0]*(1-t)+B[0]*t)*268,y:66+(A[1]*(1-t)+B[1]*t)*268})}return out}
+function pointSet(shape,count){const p=shape.p,out=[];for(let i=0;i<count;i++){const q=(i/count)*p.length,k=Math.floor(q),t=q-k,A=p[k%p.length],B=p[(k+1)%p.length];out.push({x:66+(A[0]*(1-t)+B[0]*t)*268,y:66+(A[1]*(1-t)+B[1]*t)*268})}for(let pass=0;pass<48;pass++){let moved=false;for(let i=0;i<count;i++)for(let j=i+1;j<count;j++){let dx=out[i].x-out[j].x,dy=out[i].y-out[j].y,d=Math.hypot(dx,dy);if(d<MIN_PIN_GAP){const a=d<.01?(i*2.399+j):Math.atan2(dy,dx),push=(MIN_PIN_GAP-d)*.52;out[i].x=Math.max(25,Math.min(375,out[i].x+Math.cos(a)*push));out[i].y=Math.max(25,Math.min(375,out[i].y+Math.sin(a)*push));out[j].x=Math.max(25,Math.min(375,out[j].x-Math.cos(a)*push));out[j].y=Math.max(25,Math.min(375,out[j].y-Math.sin(a)*push));moved=true}}if(!moved)break}return out}
 function generate(){
  rand=rngFor((0x9e3779b9^Math.imul(level,0x85ebca6b))>>>0);
  const special=level%5===0,easy=level>1&&(level-1)%5===0,count=Math.min(8+Math.floor((level-1)*.72),22);
