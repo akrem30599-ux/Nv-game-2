@@ -1,8 +1,7 @@
-const CACHE = 'neon-path-v2';
+const CACHE = 'neon-untangle-v3';
 const FILES = [
   './',
   './index.html',
-  './melody.html',
   './manifest.json',
   './assets/icon-192.png',
   './assets/icon-512.png'

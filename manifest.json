@@ -1,7 +1,7 @@
 {
-  "name": "Neon Path - مسار النيون",
-  "short_name": "Neon Path",
-  "description": "لعبة ألغاز فك التشابك ومسار الأرقام",
+  "name": "فكّ التشابك — Neon Untangle",
+  "short_name": "فكّ التشابك",
+  "description": "لعبة ألغاز لفكّ تشابك الخطوط وإزالة جميع التقاطعات",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0a0a1a",
