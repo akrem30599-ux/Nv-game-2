@@ -1,4 +1,4 @@
-const CACHE = 'neon-untangle-v6';
+const CACHE = 'neon-untangle-v7';
 const FILES = [
   './',
   './index.html',
