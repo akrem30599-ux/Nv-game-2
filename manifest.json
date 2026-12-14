@@ -2,6 +2,7 @@
   "name": "فكّ التشابك — Neon Untangle",
   "short_name": "فكّ التشابك",
   "description": "لعبة ألغاز لفكّ تشابك الخطوط وإزالة جميع التقاطعات",
+  "id": "./",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0a0a1a",
@@ -9,16 +10,16 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "assets/icon-192.png",
-      "sizes": "192x192",
+      "src": "assets/icon-512.png",
+      "sizes": "192x192 512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "assets/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "src": "assets/icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
   "scope": "./"
